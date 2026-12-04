@@ -2,6 +2,7 @@ import * as bookingsRepositpory from "../repositories/bookings.repository.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 import CreateBookingsDto from "../dtos/bookings"; // mangler /createbookingdto.js
 import bookingService from "../"; // MANGLER service
+
 // GET /bookings/:id - henter en booking
 export async function byId(req, res) {
   const id = req.params.id;
