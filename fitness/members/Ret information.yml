@@ -4,7 +4,7 @@ info:
   seq: 4
 
 http:
-  method: PATCH
+  method: PUT
   url: http://localhost:3000/members/1
   auth: inherit
 
