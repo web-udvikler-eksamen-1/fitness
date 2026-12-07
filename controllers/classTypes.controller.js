@@ -1,4 +1,4 @@
-import classTypeService from "../services/classTypes.service.js";
+import * as classTypeService from "../services/classTypes.service.js";
 
 // GET /class_types/ - henter alle classtypes
 export async function all(req, res) {

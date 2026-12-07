@@ -1,5 +1,5 @@
-import CreateBookingsDto from "../dtos/createBooking.dto"; // mangler /createbookingdto.js
-import bookingService from "../services/bookings.service.js"; // MANGLER service
+import CreateBookingsDto from "../dtos/createBooking.dto.js";
+import * as bookingService from "../services/bookings.service.js";
 
 // GET /bookings/:id - henter en booking
 export async function byId(req, res) {
