@@ -6,7 +6,7 @@ export async function byId(id) {
   const booking = await bookingsRepositpory.byId(id);
   if (!booking) {
     //hvis booking ikke bliver fundet
-    throw new HTTPError(404, "Booking not found"); // hvis ikke 200, så kommer 404
+    throw new HTTPError(404, "Booking findes ikke"); // hvis ikke 200, så kommer 404
   }
   return booking;
 }
@@ -21,7 +21,7 @@ export async function cancel(id) {
   const booking = await bookingsRepositpory.cancel(id);
   if (!booking) {
     //hvis booking ikke bliver fundet
-    throw new HTTPError(404, "Booking not found"); // hvis ikke 200, så kommer 404
+    throw new HTTPError(404, "Booking findes ikke"); // hvis ikke 200, så kommer 404
   }
   return booking;
 }
