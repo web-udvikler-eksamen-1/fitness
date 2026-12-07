@@ -3,7 +3,7 @@ import express from "express";
 import bookingsRoutes from "./routes/bookings.route.js";
 import classTypesRoutes from "./routes/classTypes.route.js";
 import instructorsRoutes from "./routes/instructors.route.js";
-// import membersRoutes from "./routes/members.route.js";
+import membersRoutes from "./routes/members.route.js";
 import sessionsRoutes from "./routes/sessions.route.js";
 import errorhandler from "./errorhandling/errorhandler.js";
 
@@ -17,7 +17,7 @@ app.listen(3000, () => {
   app.use("/bookings", bookingsRoutes); // sender alle requests med /bookings, videre til bookingsRoutes
   app.use("/classTypes", classTypesRoutes); // sender alle requests med /classTypes, videre til classTypesRoutes
   app.use("/instructors", instructorsRoutes); // sender alle requests med /instructors, videre til studentsRoutes
-  // app.use("/members", membersRoutes); // sender alle requests med /members, videre til coursesRoutes
+  app.use("/members", membersRoutes); // sender alle requests med /members, videre til coursesRoutes
   app.use("/sessions", sessionsRoutes); // sender alle requests med /sessions, videre til coursesRoutes
 
   app.use(errorhandler);
