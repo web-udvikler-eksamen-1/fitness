@@ -42,7 +42,7 @@ function App() {
       {/* <h1>Holdtyper</h1>
       {error ? <p>{error}</p> : <pre>{JSON.stringify(classTypes, null, 2)}</pre>} */}
       <Nav />
-      <div className="gap-16 px-6 flex flex-col">
+      <div className="gap-16 flex flex-col">
         <Hero />
         <Hold />
         <HoldPlanOversigt />
