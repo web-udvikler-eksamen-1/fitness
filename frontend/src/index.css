@@ -84,3 +84,13 @@ p {
 .nav-selected.active::after {
   opacity: 1;
 }
+
+@keyframes heroFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
