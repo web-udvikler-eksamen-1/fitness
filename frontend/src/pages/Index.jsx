@@ -1,3 +1,13 @@
+import Hero from "../components/Hero";
+import HoldPlanOversigt from "../components/HoldPlanOversigt";
+import FejlBesked from "../components/FejlBesked";
+
 export default function Index() {
-  return <h1>Forside</h1>;
+  return (
+    <>
+      <Hero />
+      <HoldPlanOversigt />
+      <FejlBesked />
+    </>
+  );
 }

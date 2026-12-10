@@ -1,5 +1,10 @@
-import React from "react";
+import RodBtn from "./RodBtn";
 
 export default function MeldDigUd() {
-  return <div>MeldDigUd</div>;
+  return (
+    <div>
+      <h2>MeldDigUd</h2>
+      <RodBtn />
+    </div>
+  );
 }
