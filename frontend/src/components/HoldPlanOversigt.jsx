@@ -4,6 +4,7 @@ import ClassTypeCard from "./ClassTypeCard";
 
 const API = "http://localhost:3000";
 
+// Kan laves med et lib, men ved ikke om vi må
 // Laver fx "Uge 3 · mandag 18. – søndag 24. januar 2027"
 function findUge(dato) {
   const mandag = new Date(dato); // kopi af datoen?
@@ -29,20 +30,28 @@ export default function HoldPlanOversigt({ valgtType, onVælg }) {
   const [typer, setTyper] = useState([]); // alle holdetyper
   const [førsteDato, setFørsteDato] = useState(null); // dato på første hold
 
+  // Henter holdtyper og hold fra API'et
   useEffect(() => {
     async function hentData() {
       try {
-        const [typeSvar, holdSvar] = await Promise.all([fetch(`${API}/classTypes`), fetch(`${API}/sessions`)]); // henter begge api kald på samme tid
-        if (!typeSvar.ok || !holdSvar.ok) throw new Error("Fejl fra API"); // stopper ved fejl
-        setTyper(await typeSvar.json()); // gemmer holdtyperne
-        const hold = await holdSvar.json(); // læser holdene
-        setFørsteDato(hold[0]?.starts_at ?? null); // gem første holds dato hvis der er et hold
+        const typeSvar = await fetch(`${API}/classTypes`);
+        const holdSvar = await fetch(`${API}/sessions`);
+
+        if (!typeSvar.ok || !holdSvar.ok) {
+          throw new Error("Fejl fra API");
+        }
+
+        const hold = await holdSvar.json();
+
+        setTyper(await typeSvar.json());
+        setFørsteDato(hold[0]?.starts_at);
       } catch (fejl) {
-        console.error("kunne ikke hente holdplan:", fejl);
+        console.error("Kunne ikke hente holdplan:", fejl);
       }
     }
-    hentData(); // kør funktionen
-  }, []); // kun engang.
+
+    hentData();
+  }, []);
 
   return (
     <section className="bg-(--color-sort) px-16 py-12 text-(--color-hvid)">
