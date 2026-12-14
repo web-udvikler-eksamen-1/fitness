@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 const API = "http://localhost:3000";
 
 export default function GronBtn({ sessionId, memberId, fyldt, onChange }) {
-  console.log("Bookingoplysninger:", { sessionId, memberId });
   // hold, medlem, om der er fyldt, og besked ved ændring
   const [bookingId, setBookingId] = useState(null); // null = ikke tilmeldt
   const [venter, setVenter] = useState(true); // true = knappen er slået fra
