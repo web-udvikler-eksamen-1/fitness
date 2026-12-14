@@ -2,10 +2,10 @@ import pool from "../database/db.js";
 
 // henter alle sessions
 export async function all() {
-  // gør funktionen tilgængelig for app.js
   const result = await pool.query(
     /*sql*/
     `SELECT s.id, s.starts_at, s.max_participants,
+            s.class_type_id,
             ct.class_name,
             i.first_name, i.last_name,
             r.room_name,
@@ -17,8 +17,8 @@ export async function all() {
      JOIN rooms r ON r.id = s.room_id
      WHERE s.starts_at >= NOW() AND s.cancelled = false
      ORDER BY s.starts_at`,
-  ); // henter alle kolonner fra sessions
-  return result.rows; // Returnere en liste med alle rækker til funktionen
+  );
+  return result.rows;
 }
 // Henter én session
 export async function byId(id) {
