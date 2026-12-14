@@ -1,4 +1,5 @@
 import "./App.css";
+import { useState } from "react";
 import Nav from "./components/Nav.jsx";
 import { Routes, Route } from "react-router";
 import Forside from "./pages/Index.jsx";
@@ -26,15 +27,16 @@ function App() {
   //     });
   // }, []);
 
+  const [memberId, setMemberId] = useState(null); //her ændre man memberid, og ellers null hvis man ikke har valgt sin profil endnu
   return (
     <main>
       {/* <h1>Holdtyper</h1>
       {error ? <p>{error}</p> : <pre>{JSON.stringify(classTypes, null, 2)}</pre>} */}
-      <Nav />
+      <Nav memberId={memberId} setMemberId={setMemberId} />
       <div className="gap-16 px-6 flex flex-col">
         <Routes>
           <Route path="/" element={<Forside />} />
-          <Route path="/mine-bookinger" element={<MineBookinger />} />
+          <Route path="/mine-bookinger" element={<MineBookinger memberId={memberId} />} />
           <Route path="/min-profil" element={<MinProfil />} />
           <Route path="/instruktorer" element={<Instruktorer />} />
           <Route path="/instruktorer/:id" element={<Instruktor />} />
