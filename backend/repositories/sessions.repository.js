@@ -3,7 +3,21 @@ import pool from "../database/db.js";
 // henter alle sessions
 export async function all() {
   // gør funktionen tilgængelig for app.js
-  const result = await pool.query("SELECT * FROM sessions"); // henter alle kolonner fra sessions
+  const result = await pool.query(
+    /*sql*/
+    `SELECT s.id, s.starts_at, s.max_participants,
+            ct.class_name,
+            i.first_name, i.last_name,
+            r.room_name,
+            (SELECT COUNT(*) FROM bookings b
+              WHERE b.session_id = s.id AND b.status = 'booked')::int AS booked
+     FROM sessions s
+     JOIN class_types ct ON ct.id = s.class_type_id
+     JOIN instructors i ON i.id = s.instructor_id
+     JOIN rooms r ON r.id = s.room_id
+     WHERE s.starts_at >= NOW() AND s.cancelled = false
+     ORDER BY s.starts_at`,
+  ); // henter alle kolonner fra sessions
   return result.rows; // Returnere en liste med alle rækker til funktionen
 }
 // Henter én session

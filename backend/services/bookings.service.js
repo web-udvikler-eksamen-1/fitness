@@ -1,6 +1,11 @@
 import * as bookingsRepositpory from "../repositories/bookings.repository.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
+// henter alle bookings
+export async function all() {
+  return await bookingsRepositpory.all();
+}
+
 // Henter én booking
 export async function byId(id) {
   const booking = await bookingsRepositpory.byId(id);

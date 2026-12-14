@@ -1,5 +1,12 @@
 import pool from "../database/db.js";
 
+// henter alle bookings
+export async function all() {
+  // gør funktionen tilgængelig for app.js
+  const result = await pool.query("SELECT * FROM bookings"); // henter alle kolonner fra bookings
+  return result.rows; // Returnere en liste med alle rækker til funktionen
+}
+
 // Henter én booking
 export async function byId(id) {
   const one = await pool.query(/*sql*/ `SELECT * FROM bookings WHERE id = $1`, [id]);
