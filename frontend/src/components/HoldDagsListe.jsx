@@ -1,13 +1,65 @@
-import React from "react";
+import { useEffect, useState } from "react";
 import Hold from "./Hold";
-import GronBtn from "./GronBtn";
 
-export default function HoldDagsListe() {
+export default function HoldDagsListe({ memberId, valgtType }) {
+  // Modtager medlemmets ID og den valgte holdtype som props
+  const [holdListe, setHoldListe] = useState([]);
+
+  async function hentHold() {
+    try {
+      const svar = await fetch("http://localhost:3000/sessions");
+      if (!svar.ok) throw new Error(svar.status);
+      setHoldListe(await svar.json());
+    } catch (fejl) {
+      console.error("Kunne ikke hente hold:", fejl);
+    }
+  }
+  // Kører hentHold
+  useEffect(() => {
+    hentHold();
+  }, []);
+
+  // Filtrerer holdene efter den valgte holdtype
+  const filtreret =
+    valgtType == null
+      ? holdListe //( ?=if) Hvis ingen bestemt holdtype er valgt, vises alle hold
+      : holdListe.filter((hold) => hold.class_type_id === valgtType); //(: = else) Ellers vises kun hold med det valgte holdtype-ID
+
+  // Opretter et tomt objekt, som skal gruppere holdene efter dato
+  const dage = {};
+  // Gennemgår hvert hold i den filtrerede liste
+  filtreret.forEach((hold) => {
+    // Omdanner holdets starttidspunkt til en dansk dato
+    // Fx "mandag den 18. januar"
+    const dag = new Date(hold.starts_at).toLocaleDateString("da-DK", {
+      weekday: "long", // Viser ugedagens fulde navn
+      day: "numeric", // Viser datoen som et tal
+      month: "long", // Viser månedens fulde navn
+    });
+    // Hvis dagen ikke allerede findes i objektet,
+    // oprettes et tomt array til dagens hold
+    if (!dage[dag]) dage[dag] = [];
+    dage[dag].push(hold);
+  });
+
   return (
     <div>
-      <h1>Holddagsliste</h1>
-      <Hold />
-      <GronBtn sessionId={1} memberId={1} />
+      {Object.entries(dage)
+        .slice(0, 3) // Gør at der kun vises 3 dage
+        .map(([dag, holdPåDagen]) => (
+          <section key={dag} className="pt-4 sm:pt-5 lg:pt-6 px-4 sm:px-8 lg:px-16 space-y-3 bg-white">
+            <h2 className="text-base sm:text-lg lg:text-xl font-black italic uppercase text-black">{dag}</h2>
+
+            {holdPåDagen.map((hold) => (
+              <Hold
+                key={hold.id} // holdets id til react
+                hold={hold} // sender oplysninger om holdet videre
+                memberId={1} // member 1 som midlertidig test
+                onChange={hentHold} // giver mulighed for at hente holdene igen
+              />
+            ))}
+          </section>
+        ))}
     </div>
   );
 }
