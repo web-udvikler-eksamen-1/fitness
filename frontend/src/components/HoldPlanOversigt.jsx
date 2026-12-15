@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import HoldDagsListe from "./HoldDagsListe";
+
 import ClassTypeCard from "./ClassTypeCard";
 
 const API = "http://localhost:3000";
@@ -54,16 +54,18 @@ export default function HoldPlanOversigt({ valgtType, onVælg }) {
   }, []);
 
   return (
-    <section className="bg-(--color-sort) px-16 py-12 text-(--color-hvid)">
+    <section className="bg-(--color-sort) px-4 sm:px-8 lg:px-16 py-6 sm:py-8 lg:py-12 text-(--color-hvid)">
       <h1>Holdplan</h1>
-      {førsteDato && <h2 className="ml-16 mt-2 italic! font-thin! ">{findUge(førsteDato)}</h2>}
-      <div className="mt-10 grid grid-cols-7 gap-3">
+
+      {førsteDato && <h2 className="ml-0 sm:ml-8 lg:ml-16 mt-2 text-sm sm:text-base lg:text-xl italic! font-thin!">{findUge(førsteDato)}</h2>}
+
+      <div className="mt-6 lg:mt-10 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7 gap-2 lg:gap-3">
         <ClassTypeCard navn="Alle hold" aktiv={valgtType === null} onClick={() => onVælg(null)} />
+
         {typer.map((type) => (
           <ClassTypeCard key={type.id} navn={type.class_name.replace("og", "&")} aktiv={valgtType === type.id} onClick={() => onVælg(type.id)} />
         ))}
       </div>
     </section>
   );
-  <HoldDagsListe />;
 }
