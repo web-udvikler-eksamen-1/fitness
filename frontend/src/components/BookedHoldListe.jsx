@@ -3,7 +3,10 @@ import BookedHold from "./BookedHold";
 export default function BookedHoldListe({ bookings }) {
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="-mb-3">KOMMENDE HOLD</h2>
+      <div>
+        <h2 className="-mb-4">KOMMENDE HOLD</h2>
+        {bookings.length === 0 && <p className="mt-6">Du har ingen bookinger endnu.</p>}
+      </div>
 
       {/* Backenden sender ALLE medlemmets bookinger (også gamle og afmeldte),
           så vi sorterer først de forkerte fra med .filter() og viser resten med .map() */}
