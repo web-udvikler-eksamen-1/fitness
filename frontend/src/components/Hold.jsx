@@ -1,4 +1,4 @@
-import GronBtn from "./GronBtn";
+import BookingBtn from "./BookingBtn.jsx";
 
 // Modtager tre props fra HoldDagsListe:
 // hold = oplysninger om det enkelte hold
@@ -46,7 +46,7 @@ export default function Hold({ hold, memberId, onChange }) {
         </div>
       </div>
 
-      <GronBtn sessionId={hold.id} memberId={memberId} fyldt={ledige === 0} onChange={onChange} />
+      <BookingBtn sessionId={hold.id} memberId={memberId} fyldt={ledige === 0} onChange={onChange} />
     </article>
   );
 }

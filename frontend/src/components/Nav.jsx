@@ -14,7 +14,7 @@ export default function Nav({ memberId, setMemberId }) {
   console.log(memberId);
 
   return (
-    <nav className="flex flex-wrap items-center gap-8 px-10 py-6">
+    <nav className="flex flex-wrap items-center gap-8 px-10 py-6 bg-(--color-sort)">
       <Link to="/">
         <img src={logo} alt="Frids Fitcenter" className="h-10 w-auto" />
       </Link>

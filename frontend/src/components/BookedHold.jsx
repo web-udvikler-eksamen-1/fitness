@@ -1,4 +1,4 @@
-import RodBtn from "./RodBtn";
+import Knap from "./Knap";
 
 export default function BookedHold({ booking }) {
   return (
@@ -20,7 +20,9 @@ export default function BookedHold({ booking }) {
         </div>
       </div>
       <div className="ml-auto">
-        <RodBtn />
+        <Knap farve="rød" className="uppercase px-6 py-3">
+          Afmeld
+        </Knap>
       </div>
     </section>
   );

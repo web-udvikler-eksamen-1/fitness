@@ -45,7 +45,7 @@ export default function HoldDagsListe({ memberId, valgtType }) {
   return (
     <div>
       {Object.entries(dage)
-        .slice(0, 3) // Gør at der kun vises 3 dage
+        .slice(0, 2) // Gør at der kun vises 3 dage
         .map(([dag, holdPåDagen]) => (
           <section key={dag} className="pt-4 sm:pt-5 lg:pt-6 px-4 sm:px-8 lg:px-16 space-y-3 bg-white">
             <h2 className="text-base sm:text-lg lg:text-xl font-black italic uppercase text-black">{dag}</h2>
@@ -54,7 +54,7 @@ export default function HoldDagsListe({ memberId, valgtType }) {
               <Hold
                 key={hold.id} // holdets id til react
                 hold={hold} // sender oplysninger om holdet videre
-                memberId={1} // member 1 som midlertidig test
+                memberId={memberId} // sender den valgte brugers ID videre
                 onChange={hentHold} // giver mulighed for at hente holdene igen
               />
             ))}
