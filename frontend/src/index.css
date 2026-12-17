@@ -23,7 +23,6 @@
 /* Global Styles */
 body {
   font-family: var(--font-ubuntu), sans-serif;
-  background-color: var(--color-sort);
   color: var(--color-hvid);
   margin: 0;
 }

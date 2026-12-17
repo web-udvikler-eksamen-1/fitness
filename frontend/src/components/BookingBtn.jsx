@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const API = "http://localhost:3000";
 
-export default function GronBtn({ sessionId, memberId, fyldt, onChange }) {
+export default function BookingBtn({ sessionId, memberId, fyldt, onChange }) {
   // hold, medlem, om der er fyldt, og besked ved ændring
   const [bookingId, setBookingId] = useState(null); // null = ikke tilmeldt
   const [venter, setVenter] = useState(true); // true = knappen er slået fra
@@ -10,6 +10,9 @@ export default function GronBtn({ sessionId, memberId, fyldt, onChange }) {
   // Spørger backend, om brugeren er tilmeldt
   useEffect(() => {
     async function hentBooking() {
+      setBookingId(null);
+      setVenter(true);
+      if (memberId == null) return;
       // henter medlemmets booking
       try {
         const svar = await fetch(`${API}/bookings?member_id=${memberId}`);
@@ -29,6 +32,7 @@ export default function GronBtn({ sessionId, memberId, fyldt, onChange }) {
 
   // Book eller meld fra
   async function håndterKlik() {
+    if (memberId == null) return;
     setVenter(true); // slå knappen fra, så man ikke klikker to gange
     try {
       if (bookingId === null) {
@@ -63,7 +67,7 @@ export default function GronBtn({ sessionId, memberId, fyldt, onChange }) {
   return (
     <button
       onClick={håndterKlik}
-      disabled={venter || spærret}
+      disabled={venter || spærret || memberId == null}
       className={`relative w-20 py-1.5 bg-(--color-accent) font-bold italic text-(--color-sort) cursor-pointer
       ${spærret ? "opacity-50 disabled:cursor-not-allowed" : "disabled:cursor-wait"}`}
     >
