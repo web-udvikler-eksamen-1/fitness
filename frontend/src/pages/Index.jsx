@@ -7,6 +7,7 @@ import FejlBesked from "../components/FejlBesked";
 export default function Index({ memberId }) {
   const [valgtType, setValgtType] = useState(null); // null = alle hold
   const [fejl, setFejl] = useState(null);
+  const [ugeOffset, setUgeOffset] = useState(0);
   useEffect(() => {
     setFejl(null);
   }, [memberId]);
@@ -29,6 +30,9 @@ export default function Index({ memberId }) {
           <FejlBesked besked={fejl} />
         </div>
       )}
+      <HoldPlanOversigt valgtType={valgtType} onVælg={setValgtType} ugeOffset={ugeOffset} onUgeSkift={setUgeOffset} />
+      <HoldDagsListe memberId={memberId} valgtType={valgtType} onFejl={setFejl} ugeOffset={ugeOffset} />
+      {fejl && <FejlBesked besked={fejl} />}
     </>
   );
 }
