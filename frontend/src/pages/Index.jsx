@@ -11,9 +11,25 @@ export default function Index({ memberId }) {
   useEffect(() => {
     setFejl(null);
   }, [memberId]);
+
+  useEffect(() => {
+    if (!fejl) return; // ingen fejl = intet at gøre
+
+    const timer = setTimeout(() => setFejl(null), 3000); // fjern fejlen efter 4 sek.
+
+    return () => clearTimeout(timer); // ryd op, hvis der kommer en ny fejl før tiden er gået
+  }, [fejl]);
+
   return (
     <>
       <Hero />
+      <HoldPlanOversigt valgtType={valgtType} onVælg={setValgtType} />
+      <HoldDagsListe memberId={memberId} valgtType={valgtType} onFejl={setFejl} />
+      {fejl && (
+        <div className="animate-glid-ind fixed top-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-3xl px-6">
+          <FejlBesked besked={fejl} />
+        </div>
+      )}
       <HoldPlanOversigt valgtType={valgtType} onVælg={setValgtType} ugeOffset={ugeOffset} onUgeSkift={setUgeOffset} />
       <HoldDagsListe memberId={memberId} valgtType={valgtType} onFejl={setFejl} ugeOffset={ugeOffset} />
       {fejl && <FejlBesked besked={fejl} />}
