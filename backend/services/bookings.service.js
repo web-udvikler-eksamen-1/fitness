@@ -1,4 +1,5 @@
 import * as bookingsRepositpory from "../repositories/bookings.repository.js";
+import * as memberService from "../services/members.service.js";
 import HTTPError from "../errorhandling/HTTPError.js";
 
 // henter alle bookings
@@ -18,6 +19,10 @@ export async function byId(id) {
 
 // Opretter en ny booking
 export async function create(member_id, session_id) {
+  const member = await memberService.byId(member_id);
+  if (Number(member.active_bookings) >= Number(member.max_active_bookings)) {
+    throw new HTTPError(409, "Du har nået dit maksimale antal bookinger");
+  }
   return await bookingsRepositpory.create(member_id, session_id);
 }
 

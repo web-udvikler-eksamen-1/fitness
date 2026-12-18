@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const API = "http://localhost:3000";
 
-export default function BookingBtn({ sessionId, memberId, fyldt, onChange }) {
+export default function BookingBtn({ sessionId, memberId, fyldt, onChange, onFejl }) {
   // hold, medlem, om der er fyldt, og besked ved ændring
   const [bookingId, setBookingId] = useState(null); // null = ikke tilmeldt
   const [venter, setVenter] = useState(true); // true = knappen er slået fra
@@ -33,6 +33,7 @@ export default function BookingBtn({ sessionId, memberId, fyldt, onChange }) {
   // Book eller meld fra
   async function håndterKlik() {
     if (memberId == null) return;
+    onFejl(null);
     setVenter(true); // slå knappen fra, så man ikke klikker to gange
     try {
       if (bookingId === null) {
@@ -41,20 +42,18 @@ export default function BookingBtn({ sessionId, memberId, fyldt, onChange }) {
           headers: { "Content-Type": "application/json" }, // vi sender JSON
           body: JSON.stringify({ member_id: memberId, session_id: sessionId }), // hvem og hvilket hold
         });
+        if (svar.status === 409) {
+          onFejl("Du har nået dit maksimale antal bookinger for dit medlemskab.");
+          return;
+        }
         if (!svar.ok) throw new Error(svar.status);
         const nyBooking = await svar.json(); // læs den nye booking
         setBookingId(nyBooking.id); // gem dens id
-      } else {
-        const svar = await fetch(`${API}/bookings/${bookingId}/cancel`, {
-          method: "PATCH", // ændrer status, sletter ikke
-        });
-        if (!svar.ok) throw new Error(svar.status);
-        setBookingId(null); // ikke længere tilmeldt
       }
       onChange?.(); // sig til, at antal pladser skal opdateres
     } catch (fejl) {
       console.error("Noget gik galt:", fejl);
-      alert("Det lykkedes ikke. Prøv igen.");
+      onFejl("Det lykkedes ikke. Prøv igen.");
     } finally {
       // kører altid til sidst
       setVenter(false); // tænd knappen igen
@@ -62,7 +61,7 @@ export default function BookingBtn({ sessionId, memberId, fyldt, onChange }) {
   }
 
   const booket = bookingId !== null;
-  const spærret = fyldt && !booket; // har man booket, kan man stadig melde fra
+  const spærret = fyldt || booket; // har man booket, kan man stadig melde fra
 
   return (
     <button

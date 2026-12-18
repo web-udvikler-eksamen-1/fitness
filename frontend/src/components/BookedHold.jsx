@@ -1,6 +1,27 @@
 import Knap from "./Knap";
+import { useState } from "react";
 
-export default function BookedHold({ booking }) {
+const API = "http://localhost:3000";
+export default function BookedHold({ booking, onChange }) {
+  const [venter, setVenter] = useState(false);
+  async function afmeldHold() {
+    setVenter(true);
+    try {
+      const svar = await fetch(`${API}/bookings/${booking.id}/cancel`, {
+        method: "PATCH",
+      });
+
+      if (!svar.ok) throw new Error(svar.status);
+
+      console.log("Holdet er afmeldt");
+      onChange?.();
+    } catch (fejl) {
+      console.error("Kunne ikke afmelde hold:", fejl);
+    } finally {
+      // kører altid til sidst
+      setVenter(false); // tænd knappen igen
+    }
+  }
   return (
     <section className="flex items-center gap-12 text-white bg-black px-8 py-4">
       <div className="text-center">
@@ -20,7 +41,7 @@ export default function BookedHold({ booking }) {
         </div>
       </div>
       <div className="ml-auto">
-        <Knap farve="rød" className="uppercase px-6 py-3">
+        <Knap farve="rød" className="uppercase px-6 py-3" onClick={afmeldHold} disabled={venter}>
           Afmeld
         </Knap>
       </div>
