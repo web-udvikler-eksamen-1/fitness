@@ -4,14 +4,13 @@ import FejlBesked from "./FejlBesked.jsx";
 import SuccesBesked from "./SuccesBesked.jsx";
 
 const API = "http://localhost:3000";
-export default function MeldDigUd({ memberId }) {
+export default function MeldDigUd({ memberId, setMemberId }) {
   const [fejlBesked, setFejlBesked] = useState(null);
   const [succesBesked, setSuccesBesked] = useState(null);
   const [visBekræft, setVisBekræft] = useState(false); // true = vis "er du sikker?"-boksen
 
   useEffect(() => {
     setFejlBesked(null);
-    setSuccesBesked(null);
     setVisBekræft(false);
   }, [memberId]);
 
@@ -54,6 +53,7 @@ export default function MeldDigUd({ memberId }) {
       }
       if (!svar.ok) throw new Error(svar.status);
       setSuccesBesked("Din profil og dit medlemskab er blevet slettet");
+      setMemberId(null); // ingen bruger valgt længere
     } catch (fejl) {
       console.error("Kunne ikke slette profil:", fejl);
       setFejlBesked("Kunne ikke slette din profil");
