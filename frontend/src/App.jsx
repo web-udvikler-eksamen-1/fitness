@@ -17,7 +17,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Forside memberId={memberId} />} />
           <Route path="/mine-bookinger" element={<MineBookinger memberId={memberId} />} />
-          <Route path="/min-profil" element={<MinProfil memberId={memberId} />} />
+          <Route path="/min-profil" element={<MinProfil memberId={memberId} setMemberId={setMemberId} />} />
           <Route path="/instruktorer" element={<Instruktorer />} />
           <Route path="/instruktorer/:id" element={<Instruktor />} />
         </Routes>
