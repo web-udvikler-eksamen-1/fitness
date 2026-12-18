@@ -5,8 +5,7 @@ import { useEffect, useState } from "react";
 export default function MineBookinger({ memberId }) {
   const [bookings, setBookings] = useState([]);
   const [member, setMember] = useState(null);
-
-  useEffect(() => {
+  function hentBookinger() {
     if (!memberId) return; // stop, hvis der ikke er valgt et medlem endnu
     //henter bookinger med useeffect
     fetch(`http://localhost:3000/members/${memberId}/bookings`)
@@ -16,6 +15,10 @@ export default function MineBookinger({ memberId }) {
     fetch(`http://localhost:3000/members/${memberId}`)
       .then((response) => response.json())
       .then((data) => setMember(data));
+  }
+
+  useEffect(() => {
+    hentBookinger();
   }, [memberId]);
   console.log(bookings);
 
@@ -32,7 +35,7 @@ export default function MineBookinger({ memberId }) {
             )}
           </div>
 
-          <BookedHoldListe bookings={bookings} />
+          <BookedHoldListe bookings={bookings} onChange={hentBookinger} />
           {/* OBS-teksten */}
           <p className="italic">
             <strong className="font-extrabold">OBS!</strong> Afmelding skal ske senest 2 timer før holdstart.

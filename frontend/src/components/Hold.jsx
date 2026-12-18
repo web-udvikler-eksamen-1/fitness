@@ -4,7 +4,7 @@ import BookingBtn from "./BookingBtn.jsx";
 // hold = oplysninger om det enkelte hold
 // memberId = medlemmets ID
 // onChange = funktion til at genhente holdene efter en ændring
-export default function Hold({ hold, memberId, onChange }) {
+export default function Hold({ hold, memberId, onChange, onFejl }) {
   const tid = new Date(hold.starts_at).toLocaleTimeString("da-DK", {
     hour: "2-digit",
     minute: "2-digit",
@@ -23,10 +23,10 @@ export default function Hold({ hold, memberId, onChange }) {
       <span className="text-base sm:text-lg lg:text-xl font-bold">{tid}</span>
 
       <div className="col-span-2 md:col-span-1 min-w-0">
-        <h3 className="text-base sm:text-lg lg:text-xl font-bold uppercase">{hold.class_name}</h3>
+        <h3 className="text-(--color-accent)! sm:text-lg lg:text-xl font-bold uppercase">{hold.class_name}</h3>
 
         <p className="text-xs uppercase">
-          <span className="text-(--color-accent) underline">
+          <span>
             {hold.first_name} {hold.last_name}
           </span>{" "}
           · {hold.room_name}
@@ -46,7 +46,7 @@ export default function Hold({ hold, memberId, onChange }) {
         </div>
       </div>
 
-      <BookingBtn sessionId={hold.id} memberId={memberId} fyldt={ledige === 0} onChange={onChange} />
+      <BookingBtn sessionId={hold.id} memberId={memberId} fyldt={ledige === 0} onChange={onChange} onFejl={onFejl} />
     </article>
   );
 }

@@ -1,6 +1,6 @@
 import BookedHold from "./BookedHold";
 
-export default function BookedHoldListe({ bookings }) {
+export default function BookedHoldListe({ bookings, onChange }) {
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -22,7 +22,7 @@ export default function BookedHoldListe({ bookings }) {
 
         // booking={booking} sender hele booking-objektet videre som én prop
         .map((booking) => (
-          <BookedHold key={booking.id} booking={booking} />
+          <BookedHold key={booking.id} booking={booking} onChange={onChange} />
         ))}
     </div>
   );
