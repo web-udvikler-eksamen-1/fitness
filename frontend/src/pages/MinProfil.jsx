@@ -2,7 +2,7 @@ import ProfilInfo from "../components/ProfilInfo";
 import KontactInfo from "../components/KontactInfo";
 import MeldDigUd from "../components/MeldDigUd";
 
-export default function MinProfil({ memberId }) {
+export default function MinProfil({ memberId, setMemberId }) {
   return (
     <>
       <h1 className="text-(--color-sort) italic pl-16 pt-8">Min profil</h1>
@@ -10,7 +10,7 @@ export default function MinProfil({ memberId }) {
         <ProfilInfo memberId={memberId} />
         <KontactInfo memberId={memberId} />
       </div>
-      <MeldDigUd memberId={memberId} />
+      <MeldDigUd memberId={memberId} setMemberId={setMemberId} />
     </>
   );
 }
