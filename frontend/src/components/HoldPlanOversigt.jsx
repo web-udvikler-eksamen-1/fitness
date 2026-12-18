@@ -49,7 +49,7 @@ export default function HoldPlanOversigt({ valgtType, onVælg, ugeOffset, onUgeS
   }, []);
 
   return (
-    <section className="bg-(--color-sort) px-4 sm:px-8 lg:px-16 py-6 sm:py-8 lg:py-12 text-(--color-hvid)">
+    <section id="holdplan" className="bg-(--color-sort) px-4 sm:px-8 lg:px-16 py-6 sm:py-8 lg:py-12 text-(--color-hvid)">
       <h1>Holdplan</h1>
 
       <div className="flex items-center gap-4">
@@ -70,7 +70,7 @@ export default function HoldPlanOversigt({ valgtType, onVælg, ugeOffset, onUgeS
         <ClassTypeCard navn="Alle hold" aktiv={valgtType === null} onClick={() => onVælg(null)} />
 
         {typer.map((type) => (
-          <ClassTypeCard key={type.id} navn={type.class_name.replace("og", "&")} aktiv={valgtType === type.id} onClick={() => onVælg(type.id)} />
+          <ClassTypeCard key={type.id} navn={type.class_name.replace(" og ", " & ")} aktiv={valgtType === type.id} onClick={() => onVælg(type.id)} />
         ))}
       </div>
     </section>

@@ -5,6 +5,9 @@ import logo from "../assets/logo.webp";
 export default function Nav({ memberId, setMemberId }) {
   const [members, setMembers] = useState([]); //laver en state til listen af medlemmer. og startværdien [] er tom
 
+  function menuKlasse({ isActive }) {
+    return isActive ? "text-(--color-accent)!" : "text-(--color-hvid)";
+  }
   useEffect(() => {
     //henter medlemmerne med useeffect
     fetch("http://localhost:3000/members") // henter members fra backenden
@@ -18,10 +21,18 @@ export default function Nav({ memberId, setMemberId }) {
       <Link to="/">
         <img src={logo} alt="Frids Fitcenter" className="h-10 w-auto" />
       </Link>
-      <NavLink to="/">Holdplan</NavLink>
-      <NavLink to="/mine-bookinger">Mine Bookinger</NavLink>
-      <NavLink to="/min-profil">Min Profil</NavLink>
-      <NavLink to="/instruktorer">Instruktører</NavLink>
+      <NavLink to="/#holdplan" className={menuKlasse}>
+        Holdplan
+      </NavLink>
+      <NavLink to="/mine-bookinger" className={menuKlasse}>
+        Mine Bookinger
+      </NavLink>
+      <NavLink to="/min-profil" className={menuKlasse}>
+        Min Profil
+      </NavLink>
+      <NavLink to="/instruktorer" className={menuKlasse}>
+        Instruktører
+      </NavLink>
 
       {/* value={memberId ?? ""}: dropdownen viser altid det medlem, der er gemt i memberId. ?? "" betyder "hvis memberId er null, så brug tom tekst". Det er det, der vises, før man har valgt noget. */}
       <label className="ml-auto flex items-center gap-3">
