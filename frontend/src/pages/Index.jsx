@@ -22,6 +22,8 @@ export default function Index({ memberId }) {
       });
     }
   }, [location]);
+
+  useEffect(() => {
     if (!fejl) return; // ingen fejl = intet at gøre
 
     const timer = setTimeout(() => setFejl(null), 3000); // fjern fejlen efter 4 sek.
