@@ -25,7 +25,8 @@ Opret en .env inde i din backend mappe med dine egen user og kodeord:
 
 ```
 PGHOST=localhost
-PGPORT=5432PGDATABASE=fitness
+PGPORT=5432
+PGDATABASE=fitness
 PGUSER=postgres
 PGPASSWORD=dit_kodeord_her
 ```
