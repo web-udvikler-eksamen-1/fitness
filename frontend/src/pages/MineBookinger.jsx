@@ -24,7 +24,7 @@ export default function MineBookinger({ memberId }) {
 
   return (
     <>
-      <div className="bg-white text-black -mx-6 px-6 pb-16 pt-8">
+      <div className="bg-white text-black px-6 pb-16 pt-8">
         <div className="max-w-5xl mx-auto flex flex-col gap-8">
           <div>
             <h1>Mine Bookinger</h1>
