@@ -14,14 +14,11 @@ Du skal have postgreSQL og PgAdmin installeret
 
 ### 2. Indlæs backup-filen
 
-1. Højreklik på “fitness” → klik på PSQL tool.
-2. Skriv kommandoen herunder med den fulde sti til filen på din computer, og tryk Enter
+1. Højreklik på “fitness” → klik på Query tool.
+2. Klik på mappe-ikonet som er "open file", og vælg filen "database/database.sql".
+3. Tryk på Execute (▶).
+4. Højreklik på "fitness" → klik Refresh. Tabellerne ligger nu under Schemas → public → Tables.
 
-```text
-\i '/sti/til/fitness/database/fitness-database.sql'
-```
-
-3. Højreklik på "fitness" → klik Refresh. Tabellerne ligger nu under Schemas → public → Tables.
 
 ### 3. Forbind backenden
 
