@@ -14,10 +14,14 @@ Du skal have postgreSQL og PgAdmin installeret
 
 ### 2. Indlæs backup-filen
 
-1. Højreklik på “fitness” → klik på Restore.
-2. Vælg formatet “Custom or tar”.
-3. Vælg filen “database/fitness.backup”, og klik Restore.
-4. Højreklik på “fitness” → klik Refresh. Tabellerne ligger nu i tabels.
+1. Højreklik på “fitness” → klik på PSQL tool.
+2. Skriv kommandoen herunder med den fulde sti til filen på din computer, og tryk Enter
+
+```text
+\i '/sti/til/fitness/database/fitness-database.sql'
+```
+
+3. Højreklik på "fitness" → klik Refresh. Tabellerne ligger nu under Schemas → public → Tables.
 
 ### 3. Forbind backenden
 
