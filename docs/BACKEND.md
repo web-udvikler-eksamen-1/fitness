@@ -6,8 +6,6 @@ Backenden er bygget i Javascript
 
 ### Kom i gang:
 
-Klon projektet fra GitHub ned i VS Code
-
 Skriv følgende i terminalen
 `cd backend`
 `npm install`

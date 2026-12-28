@@ -9,6 +9,15 @@ Eksamensprojekt på webudvikleruddannelsen, 1. semester.
 | Nanna-Sarah Pedersen  | [@Nannasarah](https://github.com/Nannasarah) |
 | Frida Cetti Jørgensen | [@fridacetti](https://github.com/fridacetti) |
 
+## Kom i gang
+
+`git clone https://github.com/jeres-bruger/fitness.git cd fitness`
+Følg derefter opsætningen i denne rækkefølge:
+
+1. [Database](docs/database.md)
+2. [Backend](docs/backend.md)
+3. [Frontend](docs/frontend.md)
+
 ## Screenshot af den kørende frontend
 
 <table>
@@ -32,9 +41,3 @@ Find et hold: Et medlem ser holdene og filtrerer på holdtype.
 Book et hold: Medlemmet trykker BOOK, og bookingen gemmes i databasen. Hver medlem har et maksimum for aktive bookinger.
 Meld fra: Medlemmet bliver forhindret og aflyser sin booking.
 Se instruktør: Medlemmet ser, hvem instruktørerne er, og hvad de har af kvalifikationer.
-
-## Dokumentation
-
-- [Frontend](docs/FRONTEND.md)
-- [Backend](docs/BACKEND.md)
-- [Database](docs/DATABASE.md)
