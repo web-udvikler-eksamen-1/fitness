@@ -14,9 +14,9 @@ Eksamensprojekt på webudvikleruddannelsen, 1. semester.
 `git clone https://github.com/jeres-bruger/fitness.git cd fitness`
 Følg derefter opsætningen i denne rækkefølge:
 
-1. [Database](docs/database.md)
-2. [Backend](docs/backend.md)
-3. [Frontend](docs/frontend.md)
+1. [Database](docs/DATABASE.md)
+2. [Backend](docs/BACKEND.md)
+3. [Frontend](docs/FRONTEND.md)
 
 ## Screenshot af den kørende frontend
 
