@@ -1,0 +1,1849 @@
+--
+-- PostgreSQL database dump
+--
+
+\restrict Czatl3q5fWTbz63h7TxjcIuQNzVYjXynefDT5TYOR6mgQ7fjvvIwHicHb7o7Y9h
+
+-- Dumped from database version 18.6
+-- Dumped by pg_dump version 18.6
+
+-- Started on 2026-12-28 13:24:35 CET
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- TOC entry 232 (class 1259 OID 17046)
+-- Name: bookings; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.bookings (
+    id integer NOT NULL,
+    member_id integer NOT NULL,
+    session_id integer NOT NULL,
+    booked_at timestamp without time zone DEFAULT now() NOT NULL,
+    status character varying(15) NOT NULL
+);
+
+
+--
+-- TOC entry 231 (class 1259 OID 17045)
+-- Name: bookings_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.bookings ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.bookings_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 226 (class 1259 OID 16939)
+-- Name: class_types; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.class_types (
+    id integer NOT NULL,
+    class_name character varying(50) NOT NULL,
+    description text,
+    duration_minutes smallint NOT NULL,
+    intensity smallint NOT NULL
+);
+
+
+--
+-- TOC entry 225 (class 1259 OID 16938)
+-- Name: class_types_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.class_types ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.class_types_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 233 (class 1259 OID 17067)
+-- Name: instructor_qualifications; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.instructor_qualifications (
+    instructor_id integer NOT NULL,
+    class_type_id integer NOT NULL
+);
+
+
+--
+-- TOC entry 224 (class 1259 OID 16927)
+-- Name: instructors; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.instructors (
+    id integer NOT NULL,
+    first_name character varying(50) NOT NULL,
+    last_name character varying(50) NOT NULL,
+    email character varying(100) NOT NULL,
+    bio text
+);
+
+
+--
+-- TOC entry 223 (class 1259 OID 16926)
+-- Name: instructors_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.instructors ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.instructors_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 222 (class 1259 OID 16908)
+-- Name: members; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.members (
+    id integer NOT NULL,
+    first_name character varying(50) NOT NULL,
+    last_name character varying(50) NOT NULL,
+    email character varying(100) NOT NULL,
+    phone character varying(11) NOT NULL,
+    birth_date date NOT NULL,
+    membership_type_id integer CONSTRAINT members_memebership_type_id_not_null NOT NULL,
+    joined_at date NOT NULL
+);
+
+
+--
+-- TOC entry 221 (class 1259 OID 16907)
+-- Name: members_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.members ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.members_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 220 (class 1259 OID 16898)
+-- Name: membership_types; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.membership_types (
+    id integer NOT NULL,
+    membership_name character varying(30) CONSTRAINT membership_types_member_name_not_null NOT NULL,
+    monthly_price numeric(7,0) NOT NULL,
+    max_active_bookings smallint NOT NULL
+);
+
+
+--
+-- TOC entry 219 (class 1259 OID 16897)
+-- Name: membership_types_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.membership_types ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.membership_types_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 228 (class 1259 OID 16951)
+-- Name: rooms; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.rooms (
+    id integer NOT NULL,
+    capacity smallint NOT NULL,
+    room_name character varying(50) NOT NULL
+);
+
+
+--
+-- TOC entry 227 (class 1259 OID 16950)
+-- Name: rooms_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.rooms ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.rooms_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 230 (class 1259 OID 17017)
+-- Name: sessions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.sessions (
+    id integer NOT NULL,
+    class_type_id integer NOT NULL,
+    instructor_id integer NOT NULL,
+    room_id integer NOT NULL,
+    starts_at timestamp without time zone NOT NULL,
+    max_participants smallint NOT NULL,
+    cancelled boolean DEFAULT false NOT NULL
+);
+
+
+--
+-- TOC entry 229 (class 1259 OID 17016)
+-- Name: sessions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.sessions ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.sessions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 3785 (class 0 OID 17046)
+-- Dependencies: 232
+-- Data for Name: bookings; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (2, 1, 11, '2026-11-18 11:45:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (3, 2, 1, '2026-11-26 14:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (4, 2, 44, '2026-11-28 06:01:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (5, 2, 39, '2026-11-18 10:30:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (6, 2, 19, '2026-11-28 21:21:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (7, 2, 3, '2026-11-26 06:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (8, 2, 37, '2026-11-17 13:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (9, 2, 4, '2026-11-23 20:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (10, 2, 25, '2026-11-16 14:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (11, 2, 28, '2026-11-20 21:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (12, 2, 23, '2026-11-30 11:07:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (13, 2, 18, '2026-11-24 02:40:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (14, 3, 4, '2026-11-27 13:47:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (15, 3, 6, '2026-11-29 13:17:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (16, 3, 23, '2026-11-29 17:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (17, 3, 36, '2026-11-16 17:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (18, 4, 1, '2026-11-21 06:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (19, 4, 27, '2026-11-25 19:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (20, 4, 36, '2026-11-27 17:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (21, 5, 19, '2026-11-23 13:18:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (22, 5, 24, '2026-11-23 01:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (23, 6, 39, '2026-11-27 18:12:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (24, 6, 14, '2026-11-29 05:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (25, 7, 32, '2026-11-16 03:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (26, 7, 23, '2026-11-30 14:12:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (27, 7, 33, '2026-11-17 03:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (28, 8, 31, '2026-11-16 17:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (29, 8, 47, '2026-11-29 04:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (30, 8, 16, '2026-11-21 08:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (31, 8, 23, '2026-11-27 03:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (32, 9, 29, '2026-11-17 09:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (33, 9, 4, '2026-11-19 14:01:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (34, 9, 42, '2026-11-22 14:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (35, 10, 49, '2026-11-22 18:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (36, 10, 23, '2026-11-17 12:13:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (37, 10, 33, '2026-11-17 04:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (38, 10, 8, '2026-11-19 07:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (39, 11, 1, '2026-11-19 05:51:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (40, 11, 19, '2026-11-22 21:47:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (41, 11, 31, '2026-11-27 17:16:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (42, 11, 15, '2026-11-29 11:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (43, 11, 32, '2026-11-17 08:40:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (44, 11, 8, '2026-11-24 04:07:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (45, 12, 26, '2026-11-18 13:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (46, 12, 3, '2026-11-22 19:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (47, 13, 9, '2026-11-28 18:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (48, 13, 2, '2026-11-21 08:21:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (49, 13, 24, '2026-11-30 02:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (50, 13, 3, '2026-11-24 01:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (51, 13, 4, '2026-11-19 20:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (52, 13, 21, '2026-11-24 12:26:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (53, 13, 32, '2026-11-24 16:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (54, 13, 5, '2026-11-28 15:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (55, 13, 30, '2026-11-16 02:51:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (56, 13, 33, '2026-11-21 12:26:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (57, 14, 19, '2026-11-19 03:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (58, 15, 39, '2026-11-30 06:33:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (59, 15, 19, '2026-11-19 01:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (60, 15, 14, '2026-11-15 21:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (61, 15, 3, '2026-11-18 15:48:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (62, 15, 37, '2026-11-28 18:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (63, 15, 5, '2026-11-17 04:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (64, 15, 6, '2026-11-21 05:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (65, 15, 7, '2026-11-22 07:27:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (66, 15, 46, '2026-11-30 20:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (67, 16, 4, '2026-11-23 20:20:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (68, 16, 45, '2026-11-15 12:43:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (69, 16, 16, '2026-11-21 04:40:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (70, 16, 42, '2026-11-20 21:39:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (71, 16, 17, '2026-11-24 10:52:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (72, 16, 13, '2026-11-29 20:40:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (73, 17, 19, '2026-11-19 12:20:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (74, 17, 25, '2026-11-27 00:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (75, 18, 26, '2026-11-18 21:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (76, 18, 15, '2026-11-15 15:25:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (77, 18, 23, '2026-11-30 03:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (78, 19, 2, '2026-11-22 18:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (79, 20, 35, '2026-11-24 18:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (80, 20, 38, '2026-11-21 16:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (81, 20, 8, '2026-11-22 00:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (82, 21, 2, '2026-11-25 19:52:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (83, 21, 23, '2026-11-23 05:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (84, 22, 29, '2026-11-25 23:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (85, 22, 21, '2026-11-26 12:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (86, 22, 23, '2026-11-22 10:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (87, 22, 8, '2026-11-28 02:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (88, 23, 2, '2026-11-17 09:06:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (89, 23, 15, '2026-11-20 20:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (90, 23, 23, '2026-11-26 09:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (91, 24, 2, '2026-11-23 12:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (92, 24, 17, '2026-11-17 09:28:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (93, 24, 38, '2026-11-24 10:48:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (94, 25, 3, '2026-11-20 10:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (95, 25, 20, '2026-11-17 14:37:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (96, 25, 25, '2026-11-26 06:34:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (97, 25, 6, '2026-11-22 09:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (98, 26, 1, '2026-11-24 11:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (99, 26, 14, '2026-11-28 04:51:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (100, 26, 10, '2026-11-22 20:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (101, 26, 20, '2026-11-19 16:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (102, 26, 27, '2026-11-17 20:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (103, 26, 16, '2026-11-19 08:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (104, 26, 12, '2026-11-23 17:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (105, 26, 38, '2026-11-19 12:01:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (106, 26, 7, '2026-11-26 00:28:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (107, 26, 23, '2026-11-29 08:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (108, 27, 3, '2026-11-24 13:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (109, 27, 7, '2026-11-24 23:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (110, 28, 15, '2026-11-22 12:30:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (111, 28, 22, '2026-11-19 18:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (112, 28, 23, '2026-11-26 10:03:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (113, 28, 8, '2026-11-25 15:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (114, 29, 40, '2026-11-23 07:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (115, 29, 27, '2026-11-28 03:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (116, 29, 35, '2026-11-19 13:32:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (117, 29, 30, '2026-11-26 05:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (118, 29, 8, '2026-11-18 21:39:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (119, 30, 19, '2026-11-23 13:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (120, 30, 14, '2026-11-18 12:25:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (121, 30, 48, '2026-11-24 18:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (122, 30, 23, '2026-11-20 07:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (123, 31, 19, '2026-11-20 18:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (124, 31, 2, '2026-11-24 19:00:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (125, 31, 20, '2026-11-30 17:06:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (126, 31, 27, '2026-11-25 10:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (127, 31, 21, '2026-11-18 21:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (128, 31, 5, '2026-11-27 07:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (129, 31, 16, '2026-11-27 00:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (130, 31, 48, '2026-11-18 20:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (131, 31, 7, '2026-11-27 07:56:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (132, 31, 18, '2026-11-28 14:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (133, 32, 20, '2026-11-29 15:16:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (134, 32, 35, '2026-11-15 17:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (135, 32, 23, '2026-11-22 23:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (136, 33, 34, '2026-11-27 15:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (137, 33, 14, '2026-11-29 13:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (138, 33, 23, '2026-11-16 08:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (139, 34, 50, '2026-11-17 21:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (140, 34, 23, '2026-11-15 21:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (141, 35, 1, '2026-11-18 06:48:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (142, 35, 8, '2026-11-19 07:26:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (143, 36, 47, '2026-11-20 14:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (144, 36, 27, '2026-11-21 23:16:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (145, 36, 23, '2026-11-27 12:27:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (146, 37, 15, '2026-11-24 16:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (147, 37, 38, '2026-11-28 16:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (148, 37, 7, '2026-11-22 14:14:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (149, 37, 18, '2026-11-15 20:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (150, 38, 25, '2026-11-21 12:56:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (151, 38, 8, '2026-11-30 02:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (152, 39, 1, '2026-11-18 14:03:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (153, 39, 14, '2026-11-27 00:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (154, 39, 10, '2026-11-26 21:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (155, 39, 29, '2026-11-23 23:51:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (156, 39, 32, '2026-11-27 15:45:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (157, 39, 36, '2026-11-27 16:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (158, 40, 4, '2026-11-30 11:06:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (159, 40, 38, '2026-11-25 08:21:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (160, 40, 46, '2026-11-29 17:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (161, 40, 23, '2026-11-26 12:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (162, 40, 8, '2026-11-27 00:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (163, 41, 1, '2026-11-20 20:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (164, 41, 39, '2026-11-25 15:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (165, 41, 19, '2026-11-15 09:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (166, 41, 31, '2026-11-28 01:13:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (167, 41, 3, '2026-11-25 03:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (168, 41, 41, '2026-11-27 22:51:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (169, 41, 35, '2026-11-22 04:48:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (170, 41, 5, '2026-11-23 07:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (171, 41, 6, '2026-11-26 04:51:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (172, 41, 23, '2026-11-24 21:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (173, 42, 2, '2026-11-30 07:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (174, 42, 24, '2026-11-27 08:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (175, 42, 27, '2026-11-24 06:18:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (176, 42, 32, '2026-11-30 19:35:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (177, 42, 5, '2026-11-19 22:34:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (178, 42, 42, '2026-11-25 12:46:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (179, 42, 43, '2026-11-15 09:06:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (180, 43, 2, '2026-11-28 09:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (181, 43, 11, '2026-11-16 23:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (182, 43, 23, '2026-11-22 23:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (183, 44, 1, '2026-11-27 02:51:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (184, 44, 19, '2026-11-18 14:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (185, 44, 34, '2026-11-18 02:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (186, 44, 2, '2026-11-17 04:27:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (187, 44, 4, '2026-11-22 01:51:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (188, 44, 11, '2026-11-23 11:26:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (189, 44, 5, '2026-11-17 04:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (190, 44, 42, '2026-11-29 01:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (191, 44, 6, '2026-11-27 19:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (192, 44, 7, '2026-11-19 22:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (193, 45, 1, '2026-11-22 20:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (194, 45, 26, '2026-11-19 19:58:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (195, 45, 39, '2026-11-16 00:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (196, 45, 27, '2026-11-30 04:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (197, 45, 16, '2026-11-29 09:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (198, 45, 42, '2026-11-18 20:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (199, 45, 46, '2026-11-18 23:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (200, 45, 43, '2026-11-25 20:45:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (201, 45, 33, '2026-11-22 21:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (202, 45, 18, '2026-11-24 07:03:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (203, 46, 44, '2026-11-24 12:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (204, 46, 16, '2026-11-15 07:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (205, 46, 38, '2026-11-19 05:12:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (206, 47, 32, '2026-11-25 07:24:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (207, 47, 5, '2026-11-21 10:24:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (208, 47, 38, '2026-11-28 19:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (209, 47, 13, '2026-11-15 20:17:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (210, 48, 10, '2026-11-17 17:02:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (211, 48, 11, '2026-11-30 11:21:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (212, 48, 5, '2026-11-18 05:07:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (213, 48, 7, '2026-11-19 02:33:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (214, 48, 8, '2026-11-23 16:06:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (215, 49, 9, '2026-11-23 23:25:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (216, 49, 40, '2026-11-22 02:00:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (217, 49, 3, '2026-11-26 22:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (218, 49, 29, '2026-11-25 11:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (219, 49, 25, '2026-11-27 07:07:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (220, 49, 17, '2026-11-27 17:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (221, 49, 30, '2026-11-28 13:58:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (222, 49, 7, '2026-11-21 12:39:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (223, 49, 13, '2026-11-23 12:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (224, 49, 8, '2026-11-20 07:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (225, 50, 4, '2026-11-17 06:28:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (226, 50, 21, '2026-11-22 08:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (227, 50, 7, '2026-11-16 15:20:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (228, 50, 8, '2026-11-27 16:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (229, 51, 15, '2026-11-30 07:34:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (230, 52, 9, '2026-11-22 07:01:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (231, 52, 2, '2026-11-20 20:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (232, 52, 20, '2026-11-17 10:33:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (233, 52, 8, '2026-11-17 08:00:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (234, 53, 34, '2026-11-18 09:03:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (235, 53, 27, '2026-11-20 16:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (236, 53, 50, '2026-11-30 00:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (237, 53, 8, '2026-11-16 14:31:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (238, 54, 34, '2026-11-28 05:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (239, 54, 8, '2026-11-28 04:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (240, 55, 2, '2026-11-18 09:25:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (241, 55, 24, '2026-11-15 17:07:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (242, 55, 30, '2026-11-19 08:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (243, 55, 23, '2026-11-18 13:34:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (244, 55, 8, '2026-11-28 02:21:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (245, 56, 1, '2026-11-28 05:13:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (246, 56, 9, '2026-11-30 13:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (247, 56, 19, '2026-11-21 20:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (248, 56, 2, '2026-11-26 03:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (249, 56, 24, '2026-11-22 19:46:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (250, 56, 15, '2026-11-29 05:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (251, 56, 17, '2026-11-23 01:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (252, 56, 22, '2026-11-17 18:21:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (253, 56, 50, '2026-11-22 04:45:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (254, 56, 13, '2026-11-27 05:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (255, 57, 3, '2026-11-25 00:12:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (256, 57, 37, '2026-11-25 19:56:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (257, 57, 27, '2026-11-26 02:33:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (258, 57, 23, '2026-11-18 09:39:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (259, 58, 3, '2026-11-18 02:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (260, 58, 16, '2026-11-18 06:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (261, 59, 2, '2026-11-22 21:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (262, 59, 45, '2026-11-21 21:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (263, 59, 25, '2026-11-24 01:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (264, 59, 8, '2026-11-15 19:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (265, 60, 43, '2026-11-23 21:25:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (266, 61, 21, '2026-11-27 06:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (267, 62, 14, '2026-11-28 08:33:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (268, 62, 10, '2026-11-23 21:13:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (269, 62, 49, '2026-11-21 12:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (270, 62, 32, '2026-11-20 00:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (271, 63, 28, '2026-11-18 14:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (272, 63, 8, '2026-11-24 21:52:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (273, 64, 26, '2026-11-25 22:36:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (274, 64, 46, '2026-11-23 20:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (275, 64, 28, '2026-11-24 21:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (276, 65, 9, '2026-11-29 20:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (277, 66, 3, '2026-11-30 00:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (278, 66, 4, '2026-11-21 03:03:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (279, 66, 13, '2026-11-15 12:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (280, 66, 23, '2026-11-16 22:34:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (281, 67, 2, '2026-11-19 19:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (282, 67, 10, '2026-11-25 07:58:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (283, 67, 3, '2026-11-16 00:40:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (284, 67, 4, '2026-11-29 13:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (285, 67, 41, '2026-11-17 00:31:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (286, 67, 35, '2026-11-27 15:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (287, 67, 5, '2026-11-18 16:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (288, 67, 17, '2026-11-26 07:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (289, 67, 23, '2026-11-17 16:33:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (290, 67, 18, '2026-11-23 14:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (291, 68, 16, '2026-11-27 10:57:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (292, 68, 12, '2026-11-15 12:56:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (293, 68, 25, '2026-11-18 08:20:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (294, 68, 23, '2026-11-23 06:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (295, 69, 14, '2026-11-26 16:17:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (296, 69, 49, '2026-11-17 18:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (297, 69, 23, '2026-11-17 05:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (298, 70, 19, '2026-11-28 23:30:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (299, 70, 14, '2026-11-26 23:24:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (300, 70, 43, '2026-11-17 07:44:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (301, 70, 8, '2026-11-18 19:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (302, 71, 44, '2026-11-27 07:16:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (303, 71, 4, '2026-11-22 23:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (304, 71, 45, '2026-11-18 18:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (305, 71, 25, '2026-11-24 09:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (306, 71, 7, '2026-11-24 03:37:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (307, 72, 38, '2026-11-20 15:33:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (308, 73, 40, '2026-11-21 23:16:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (309, 73, 24, '2026-11-29 03:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (310, 73, 29, '2026-11-28 02:22:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (311, 73, 8, '2026-11-19 17:28:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (312, 74, 23, '2026-11-24 15:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (313, 74, 8, '2026-11-15 19:12:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (314, 75, 19, '2026-11-28 08:15:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (315, 75, 31, '2026-11-21 07:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (316, 75, 3, '2026-11-18 10:56:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (317, 76, 10, '2026-11-19 22:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (318, 76, 16, '2026-11-18 17:16:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (319, 77, 26, '2026-11-15 15:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (320, 77, 20, '2026-11-18 11:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (321, 77, 29, '2026-11-29 20:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (322, 77, 45, '2026-11-19 23:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (323, 77, 27, '2026-11-30 16:06:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (324, 77, 35, '2026-11-26 19:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (325, 77, 25, '2026-11-20 07:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (329, 78, 41, '2026-11-25 22:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (330, 78, 21, '2026-11-22 11:37:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (331, 79, 10, '2026-11-27 23:18:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (332, 79, 3, '2026-11-16 22:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (333, 80, 1, '2026-11-29 21:27:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (334, 80, 21, '2026-11-22 09:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (335, 80, 5, '2026-11-17 12:03:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (336, 80, 22, '2026-11-19 11:47:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (337, 80, 23, '2026-11-24 06:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (338, 81, 34, '2026-11-25 14:00:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (339, 81, 20, '2026-11-18 06:47:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (340, 81, 27, '2026-11-18 01:34:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (341, 81, 41, '2026-11-22 05:57:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (342, 81, 5, '2026-11-29 06:47:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (343, 81, 16, '2026-11-29 18:52:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (344, 81, 25, '2026-11-20 05:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (345, 81, 38, '2026-11-26 20:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (346, 81, 23, '2026-11-20 21:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (347, 81, 18, '2026-11-30 16:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (348, 82, 26, '2026-11-16 01:03:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (349, 82, 37, '2026-11-17 08:12:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (350, 82, 27, '2026-11-25 17:10:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (351, 82, 48, '2026-11-18 14:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (352, 83, 1, '2026-11-22 22:37:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (353, 83, 48, '2026-11-24 21:09:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (354, 83, 8, '2026-11-27 14:13:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (355, 84, 40, '2026-11-21 01:39:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (356, 84, 4, '2026-11-27 22:25:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (357, 84, 27, '2026-11-23 20:57:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (358, 85, 26, '2026-11-24 16:00:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (359, 85, 9, '2026-11-29 06:59:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (360, 85, 40, '2026-11-27 18:25:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (361, 85, 11, '2026-11-30 11:37:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (362, 85, 5, '2026-11-25 22:57:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (363, 86, 37, '2026-11-16 02:55:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (364, 86, 12, '2026-11-20 16:46:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (365, 86, 6, '2026-11-27 18:24:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (366, 87, 37, '2026-11-24 10:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (367, 88, 14, '2026-11-19 19:13:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (368, 88, 40, '2026-11-18 21:28:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (369, 88, 3, '2026-11-23 01:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (370, 88, 20, '2026-11-19 08:53:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (371, 88, 4, '2026-11-24 05:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (372, 88, 16, '2026-11-16 11:54:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (373, 88, 12, '2026-11-26 01:07:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (374, 88, 17, '2026-11-30 07:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (375, 88, 30, '2026-11-15 16:22:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (376, 88, 8, '2026-11-21 16:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (377, 89, 44, '2026-11-17 23:35:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (378, 89, 39, '2026-11-19 09:20:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (379, 89, 34, '2026-11-20 17:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (380, 89, 14, '2026-11-19 18:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (381, 89, 24, '2026-11-22 06:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (382, 89, 3, '2026-11-19 23:12:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (383, 89, 16, '2026-11-28 07:19:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (384, 89, 22, '2026-11-20 05:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (385, 89, 28, '2026-11-24 20:37:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (386, 89, 43, '2026-11-27 14:38:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (387, 90, 11, '2026-11-16 19:36:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (388, 91, 45, '2026-11-29 07:27:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (389, 91, 16, '2026-11-27 00:52:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (390, 91, 12, '2026-11-30 06:06:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (391, 91, 28, '2026-11-17 19:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (392, 91, 8, '2026-11-28 17:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (393, 92, 3, '2026-11-18 20:47:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (394, 92, 20, '2026-11-29 10:32:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (395, 93, 1, '2026-11-30 13:27:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (396, 93, 44, '2026-11-24 02:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (397, 93, 40, '2026-11-27 13:16:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (398, 93, 11, '2026-11-17 16:45:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (399, 94, 23, '2026-11-25 17:42:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (400, 95, 19, '2026-11-18 01:59:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (401, 95, 47, '2026-11-17 15:04:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (402, 95, 22, '2026-11-22 09:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (327, 77, 36, '2026-11-28 12:49:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (326, 77, 30, '2026-11-18 19:55:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (403, 95, 23, '2026-11-30 01:26:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (404, 96, 15, '2026-11-24 09:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (405, 96, 49, '2026-11-22 08:08:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (406, 96, 25, '2026-11-16 10:08:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (407, 96, 38, '2026-11-26 00:43:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (408, 96, 30, '2026-11-25 17:32:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (409, 97, 1, '2026-11-16 03:40:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (410, 97, 39, '2026-11-24 11:18:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (411, 97, 31, '2026-11-28 01:01:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (412, 97, 24, '2026-11-19 14:05:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (413, 97, 20, '2026-11-19 09:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (414, 97, 29, '2026-11-22 20:07:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (415, 97, 5, '2026-11-26 05:11:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (416, 97, 22, '2026-11-23 11:14:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (417, 97, 7, '2026-11-21 22:29:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (418, 97, 36, '2026-11-22 05:49:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (419, 98, 39, '2026-11-17 00:39:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (420, 98, 24, '2026-11-21 05:23:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (421, 98, 38, '2026-11-28 22:41:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (422, 98, 30, '2026-11-16 17:02:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (423, 99, 27, '2026-11-15 13:44:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (424, 99, 38, '2026-11-20 09:18:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (425, 99, 23, '2026-11-22 20:50:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (426, 100, 32, '2026-11-19 16:26:00', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (427, 77, 51, '2026-11-20 14:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (428, 2, 51, '2026-11-27 21:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (429, 80, 51, '2026-11-23 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (430, 55, 51, '2026-11-26 23:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (431, 16, 51, '2026-11-26 16:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (432, 80, 52, '2026-11-16 05:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (433, 72, 52, '2026-11-19 19:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (434, 57, 52, '2026-11-15 09:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (435, 83, 52, '2026-11-15 07:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (436, 40, 52, '2026-11-13 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (437, 88, 52, '2026-11-14 19:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (438, 91, 52, '2026-11-13 19:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (439, 92, 52, '2026-11-15 21:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (440, 97, 52, '2026-11-15 13:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (441, 8, 52, '2026-11-11 22:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (442, 84, 52, '2026-11-15 09:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (443, 69, 53, '2026-11-12 14:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (444, 14, 53, '2026-11-13 17:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (445, 19, 53, '2026-11-12 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (446, 1, 53, '2026-11-10 23:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (447, 74, 53, '2026-11-11 08:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (448, 64, 53, '2026-11-04 09:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (449, 94, 53, '2026-11-11 14:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (450, 50, 53, '2026-11-06 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (451, 63, 54, '2026-10-30 21:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (452, 31, 54, '2026-10-29 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (453, 25, 54, '2026-11-03 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (454, 78, 54, '2026-10-31 08:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (455, 59, 54, '2026-11-07 00:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (456, 43, 54, '2026-11-07 02:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (457, 54, 54, '2026-10-29 00:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (458, 76, 54, '2026-11-07 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (459, 64, 54, '2026-11-04 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (460, 75, 54, '2026-11-03 11:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (461, 48, 55, '2026-11-17 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (462, 55, 55, '2026-11-16 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (463, 91, 55, '2026-11-22 19:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (464, 35, 55, '2026-11-20 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (465, 72, 55, '2026-11-21 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (466, 46, 55, '2026-11-20 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (467, 2, 56, '2026-11-16 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (468, 90, 56, '2026-11-14 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (469, 18, 56, '2026-11-11 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (470, 64, 56, '2026-11-08 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (471, 89, 56, '2026-11-09 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (472, 65, 56, '2026-11-07 07:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (473, 72, 56, '2026-11-15 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (474, 78, 56, '2026-11-14 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (475, 44, 56, '2026-11-14 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (476, 84, 56, '2026-11-08 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (477, 79, 56, '2026-11-07 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (478, 91, 56, '2026-11-08 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (479, 39, 56, '2026-11-13 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (480, 48, 56, '2026-11-13 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (481, 76, 57, '2026-11-09 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (482, 9, 57, '2026-11-01 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (483, 19, 57, '2026-10-30 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (484, 61, 57, '2026-11-02 17:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (485, 2, 57, '2026-11-08 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (486, 78, 57, '2026-11-04 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (487, 100, 57, '2026-11-07 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (488, 51, 57, '2026-11-01 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (489, 65, 57, '2026-10-30 23:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (490, 36, 57, '2026-11-09 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (491, 74, 57, '2026-11-07 20:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (492, 33, 58, '2026-10-26 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (493, 59, 58, '2026-11-01 04:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (494, 57, 58, '2026-10-29 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (495, 87, 58, '2026-11-01 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (496, 5, 58, '2026-10-27 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (497, 30, 58, '2026-10-30 23:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (498, 74, 58, '2026-10-25 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (499, 52, 58, '2026-11-01 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (500, 56, 59, '2026-11-23 10:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (501, 91, 59, '2026-11-24 19:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (502, 21, 59, '2026-11-25 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (503, 4, 59, '2026-11-25 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (504, 67, 59, '2026-11-26 02:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (505, 15, 59, '2026-11-18 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (506, 94, 59, '2026-11-18 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (507, 42, 60, '2026-11-15 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (508, 67, 60, '2026-11-13 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (509, 47, 60, '2026-11-10 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (510, 66, 60, '2026-11-12 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (511, 1, 60, '2026-11-16 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (512, 4, 60, '2026-11-13 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (513, 81, 60, '2026-11-14 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (514, 21, 60, '2026-11-09 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (515, 24, 61, '2026-11-03 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (516, 76, 61, '2026-11-08 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (517, 99, 61, '2026-11-05 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (518, 13, 62, '2026-11-04 09:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (519, 30, 62, '2026-10-31 09:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (520, 38, 62, '2026-10-28 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (521, 64, 62, '2026-11-03 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (522, 50, 62, '2026-10-30 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (523, 73, 62, '2026-11-04 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (524, 83, 63, '2026-11-21 21:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (525, 22, 63, '2026-11-26 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (526, 37, 63, '2026-11-19 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (527, 68, 63, '2026-11-26 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (528, 7, 63, '2026-11-22 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (529, 100, 63, '2026-11-23 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (530, 27, 64, '2026-11-18 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (531, 25, 64, '2026-11-16 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (532, 70, 64, '2026-11-19 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (533, 22, 65, '2026-11-04 21:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (534, 24, 65, '2026-11-05 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (535, 27, 65, '2026-11-09 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (536, 32, 65, '2026-11-08 13:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (537, 61, 65, '2026-11-11 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (538, 60, 66, '2026-10-30 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (539, 96, 66, '2026-10-29 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (540, 39, 67, '2026-11-22 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (541, 6, 67, '2026-11-24 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (542, 97, 68, '2026-11-13 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (543, 1, 68, '2026-11-16 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (544, 60, 68, '2026-11-16 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (545, 18, 68, '2026-11-18 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (546, 69, 68, '2026-11-17 19:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (547, 92, 68, '2026-11-17 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (548, 96, 69, '2026-11-07 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (549, 86, 69, '2026-11-14 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (550, 47, 69, '2026-11-07 12:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (551, 60, 70, '2026-11-04 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (552, 32, 70, '2026-11-02 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (553, 13, 70, '2026-11-03 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (554, 97, 70, '2026-10-31 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (555, 48, 70, '2026-11-04 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (556, 80, 70, '2026-11-06 02:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (557, 18, 71, '2026-11-22 00:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (558, 14, 71, '2026-11-20 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (559, 13, 72, '2026-11-08 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (560, 86, 72, '2026-11-16 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (561, 53, 72, '2026-11-11 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (562, 79, 72, '2026-11-09 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (563, 98, 72, '2026-11-09 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (564, 23, 72, '2026-11-15 21:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (565, 47, 73, '2026-11-01 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (566, 17, 73, '2026-11-06 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (567, 15, 73, '2026-11-06 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (568, 24, 73, '2026-11-10 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (569, 43, 74, '2026-10-25 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (570, 54, 74, '2026-10-29 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (571, 1, 74, '2026-11-01 16:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (572, 12, 75, '2026-11-26 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (573, 86, 75, '2026-11-27 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (574, 10, 75, '2026-11-26 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (575, 94, 75, '2026-11-19 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (576, 27, 75, '2026-11-25 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (577, 76, 75, '2026-11-22 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (578, 88, 75, '2026-11-25 21:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (579, 99, 75, '2026-11-22 10:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (580, 62, 76, '2026-11-19 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (581, 90, 76, '2026-11-19 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (582, 49, 76, '2026-11-18 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (583, 32, 76, '2026-11-14 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (584, 58, 77, '2026-11-13 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (585, 82, 77, '2026-11-07 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (586, 75, 77, '2026-11-11 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (587, 29, 77, '2026-11-09 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (588, 79, 77, '2026-11-05 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (589, 59, 77, '2026-11-07 01:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (590, 8, 77, '2026-11-09 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (591, 63, 77, '2026-11-13 23:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (592, 60, 77, '2026-11-10 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (593, 20, 77, '2026-11-10 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (594, 34, 78, '2026-11-03 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (595, 74, 78, '2026-11-05 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (596, 17, 78, '2026-10-29 18:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (597, 84, 78, '2026-11-03 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (598, 96, 79, '2026-11-17 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (599, 62, 79, '2026-11-16 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (600, 74, 79, '2026-11-16 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (601, 70, 79, '2026-11-16 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (602, 61, 79, '2026-11-14 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (603, 7, 79, '2026-11-16 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (604, 54, 79, '2026-11-17 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (605, 73, 80, '2026-11-11 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (606, 20, 80, '2026-11-08 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (607, 63, 80, '2026-11-07 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (608, 8, 80, '2026-11-09 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (609, 88, 80, '2026-11-11 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (610, 16, 80, '2026-11-06 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (611, 57, 81, '2026-11-03 22:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (612, 71, 81, '2026-11-04 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (613, 36, 81, '2026-11-05 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (614, 63, 82, '2026-10-28 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (615, 73, 82, '2026-10-30 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (616, 88, 82, '2026-10-27 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (617, 65, 82, '2026-10-30 21:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (618, 33, 82, '2026-10-31 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (619, 32, 82, '2026-10-28 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (620, 91, 82, '2026-11-01 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (621, 60, 82, '2026-10-30 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (622, 83, 83, '2026-11-20 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (623, 50, 83, '2026-11-22 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (624, 9, 83, '2026-11-23 12:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (625, 3, 83, '2026-11-23 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (626, 91, 84, '2026-11-10 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (627, 99, 84, '2026-11-14 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (628, 43, 84, '2026-11-12 06:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (629, 27, 84, '2026-11-15 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (630, 23, 84, '2026-11-14 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (631, 42, 85, '2026-11-06 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (632, 24, 85, '2026-11-04 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (633, 87, 85, '2026-11-09 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (634, 85, 85, '2026-11-03 10:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (635, 89, 85, '2026-11-02 06:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (636, 5, 85, '2026-11-01 09:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (637, 92, 85, '2026-11-01 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (638, 71, 85, '2026-11-05 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (639, 16, 86, '2026-10-30 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (640, 77, 86, '2026-10-25 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (641, 64, 86, '2026-10-24 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (642, 51, 86, '2026-10-27 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (643, 49, 86, '2026-10-29 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (644, 46, 87, '2026-11-21 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (645, 88, 87, '2026-11-20 12:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (646, 40, 87, '2026-11-17 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (647, 75, 87, '2026-11-16 20:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (648, 73, 87, '2026-11-22 20:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (649, 87, 87, '2026-11-15 15:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (650, 51, 87, '2026-11-16 04:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (651, 100, 87, '2026-11-18 10:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (652, 16, 87, '2026-11-19 07:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (653, 63, 87, '2026-11-15 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (654, 68, 87, '2026-11-19 09:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (655, 94, 87, '2026-11-24 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (656, 64, 87, '2026-11-17 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (657, 14, 87, '2026-11-17 00:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (658, 86, 87, '2026-11-23 18:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (659, 36, 87, '2026-11-19 03:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (660, 32, 88, '2026-11-09 05:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (661, 79, 88, '2026-11-09 05:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (662, 89, 88, '2026-11-08 22:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (663, 27, 88, '2026-11-17 00:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (664, 58, 88, '2026-11-09 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (665, 29, 88, '2026-11-12 23:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (666, 39, 88, '2026-11-12 10:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (667, 40, 88, '2026-11-10 13:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (668, 44, 88, '2026-11-11 00:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (669, 91, 88, '2026-11-11 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (670, 84, 88, '2026-11-17 14:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (671, 43, 88, '2026-11-09 20:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (672, 2, 88, '2026-11-11 06:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (673, 73, 88, '2026-11-15 03:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (674, 36, 89, '2026-11-06 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (675, 7, 89, '2026-11-06 22:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (676, 8, 89, '2026-11-09 22:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (677, 16, 89, '2026-11-01 07:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (678, 50, 89, '2026-11-01 01:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (679, 31, 89, '2026-11-06 13:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (680, 98, 89, '2026-11-05 20:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (681, 73, 89, '2026-11-06 19:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (682, 47, 89, '2026-10-31 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (683, 81, 89, '2026-11-01 19:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (684, 83, 89, '2026-11-03 13:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (685, 15, 89, '2026-11-06 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (686, 38, 89, '2026-11-04 17:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (687, 61, 90, '2026-11-02 08:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (688, 76, 90, '2026-10-29 23:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (689, 83, 90, '2026-10-29 01:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (690, 100, 90, '2026-11-03 05:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (691, 38, 90, '2026-10-25 04:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (692, 96, 90, '2026-10-29 05:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (693, 60, 90, '2026-10-25 00:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (694, 14, 91, '2026-11-24 19:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (695, 33, 91, '2026-11-24 03:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (696, 95, 91, '2026-11-21 14:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (697, 85, 91, '2026-11-24 15:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (698, 39, 91, '2026-11-22 08:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (699, 91, 91, '2026-11-20 23:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (700, 11, 91, '2026-11-20 12:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (701, 12, 91, '2026-11-18 01:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (702, 47, 91, '2026-11-22 00:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (703, 82, 91, '2026-11-21 07:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (704, 79, 91, '2026-11-25 20:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (705, 13, 92, '2026-11-16 14:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (706, 81, 92, '2026-11-20 10:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (707, 72, 92, '2026-11-19 13:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (708, 47, 92, '2026-11-15 10:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (709, 29, 92, '2026-11-13 15:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (710, 90, 92, '2026-11-13 04:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (711, 74, 92, '2026-11-12 14:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (712, 48, 93, '2026-11-07 04:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (713, 83, 93, '2026-11-06 23:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (714, 90, 93, '2026-11-04 01:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (715, 12, 93, '2026-11-06 06:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (716, 88, 93, '2026-11-10 21:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (717, 92, 93, '2026-11-07 18:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (718, 74, 93, '2026-11-13 06:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (719, 39, 93, '2026-11-06 00:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (720, 82, 93, '2026-11-08 10:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (721, 32, 94, '2026-11-02 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (722, 60, 94, '2026-11-05 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (723, 46, 94, '2026-11-05 18:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (724, 6, 94, '2026-11-03 11:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (725, 85, 94, '2026-10-30 18:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (726, 36, 94, '2026-11-01 02:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (727, 5, 94, '2026-11-03 12:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (728, 51, 94, '2026-11-02 11:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (729, 46, 95, '2026-11-27 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (730, 78, 95, '2026-11-27 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (731, 54, 95, '2026-11-26 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (732, 59, 95, '2026-11-26 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (733, 32, 95, '2026-11-27 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (734, 47, 95, '2026-11-18 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (735, 23, 95, '2026-11-28 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (736, 80, 95, '2026-11-24 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (737, 84, 95, '2026-11-24 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (738, 11, 95, '2026-11-25 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (739, 93, 95, '2026-11-21 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (740, 55, 95, '2026-11-20 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (741, 18, 95, '2026-11-24 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (742, 43, 96, '2026-11-20 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (743, 76, 96, '2026-11-18 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (744, 44, 96, '2026-11-15 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (745, 99, 96, '2026-11-20 00:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (746, 46, 96, '2026-11-18 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (747, 9, 96, '2026-11-18 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (748, 47, 96, '2026-11-20 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (749, 65, 96, '2026-11-18 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (750, 86, 96, '2026-11-21 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (751, 55, 96, '2026-11-16 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (752, 1, 97, '2026-11-08 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (753, 95, 97, '2026-11-07 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (754, 97, 97, '2026-11-11 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (755, 2, 97, '2026-11-12 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (756, 20, 97, '2026-11-11 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (757, 21, 97, '2026-11-09 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (758, 76, 97, '2026-11-08 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (759, 68, 97, '2026-11-11 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (760, 99, 97, '2026-11-07 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (761, 33, 97, '2026-11-13 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (762, 72, 97, '2026-11-07 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (763, 77, 98, '2026-11-02 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (764, 63, 98, '2026-11-06 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (765, 30, 98, '2026-11-06 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (766, 20, 98, '2026-11-03 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (767, 83, 98, '2026-10-31 03:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (768, 99, 98, '2026-10-31 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (769, 25, 98, '2026-11-05 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (770, 67, 98, '2026-11-06 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (771, 36, 98, '2026-10-31 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (772, 62, 98, '2026-10-30 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (773, 13, 98, '2026-11-01 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (774, 31, 98, '2026-11-05 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (775, 61, 98, '2026-11-01 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (776, 45, 98, '2026-11-05 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (777, 66, 98, '2026-11-06 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (778, 48, 98, '2026-10-28 18:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (779, 29, 98, '2026-11-05 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (780, 65, 99, '2026-11-20 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (781, 90, 99, '2026-11-20 02:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (782, 5, 99, '2026-11-19 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (783, 16, 99, '2026-11-17 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (784, 38, 99, '2026-11-21 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (785, 96, 99, '2026-11-15 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (786, 19, 99, '2026-11-25 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (787, 72, 99, '2026-11-20 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (788, 17, 100, '2026-11-18 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (789, 14, 100, '2026-11-15 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (790, 64, 100, '2026-11-18 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (791, 43, 100, '2026-11-13 19:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (792, 37, 100, '2026-11-14 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (793, 70, 101, '2026-11-10 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (794, 84, 101, '2026-11-05 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (795, 7, 101, '2026-11-05 07:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (796, 10, 101, '2026-11-10 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (797, 79, 101, '2026-11-08 05:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (798, 58, 101, '2026-11-08 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (799, 57, 101, '2026-11-08 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (800, 35, 101, '2026-11-04 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (801, 40, 101, '2026-11-02 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (802, 43, 102, '2026-10-30 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (803, 28, 102, '2026-11-03 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (804, 72, 102, '2026-10-29 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (805, 7, 102, '2026-11-01 00:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (806, 86, 102, '2026-11-01 11:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (807, 81, 102, '2026-11-03 05:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (808, 75, 102, '2026-11-03 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (809, 84, 102, '2026-10-30 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (810, 42, 102, '2026-11-01 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (811, 78, 102, '2026-10-29 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (812, 38, 102, '2026-10-26 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (813, 19, 102, '2026-10-29 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (814, 68, 102, '2026-10-30 03:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (815, 50, 103, '2026-11-21 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (816, 75, 103, '2026-11-26 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (817, 63, 103, '2026-11-24 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (818, 99, 103, '2026-11-25 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (819, 86, 104, '2026-11-20 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (820, 48, 104, '2026-11-20 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (821, 75, 104, '2026-11-17 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (822, 14, 104, '2026-11-20 15:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (823, 26, 104, '2026-11-20 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (824, 38, 104, '2026-11-19 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (825, 20, 105, '2026-11-12 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (826, 30, 106, '2026-11-02 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (827, 82, 106, '2026-11-04 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (828, 91, 106, '2026-10-30 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (829, 3, 106, '2026-10-31 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (830, 43, 106, '2026-10-30 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (831, 15, 106, '2026-11-06 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (832, 1, 107, '2026-11-18 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (833, 2, 107, '2026-11-18 09:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (834, 69, 107, '2026-11-16 21:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (835, 10, 107, '2026-11-19 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (836, 98, 107, '2026-11-26 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (837, 62, 107, '2026-11-22 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (838, 85, 107, '2026-11-20 18:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (839, 14, 108, '2026-11-12 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (840, 98, 108, '2026-11-12 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (841, 42, 108, '2026-11-19 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (842, 10, 108, '2026-11-17 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (843, 97, 109, '2026-11-03 09:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (844, 66, 109, '2026-11-11 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (845, 28, 109, '2026-11-03 08:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (846, 32, 109, '2026-11-04 16:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (847, 9, 109, '2026-11-03 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (848, 15, 109, '2026-11-06 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (849, 73, 110, '2026-10-28 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (850, 57, 110, '2026-10-31 06:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (851, 17, 110, '2026-11-05 11:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (852, 41, 110, '2026-11-02 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (853, 34, 110, '2026-11-05 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (854, 98, 111, '2026-11-15 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (855, 93, 111, '2026-11-25 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (856, 33, 112, '2026-11-14 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (857, 57, 112, '2026-11-12 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (858, 47, 112, '2026-11-10 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (859, 52, 112, '2026-11-08 22:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (860, 1, 113, '2026-11-05 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (861, 40, 113, '2026-11-05 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (862, 5, 113, '2026-11-10 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (863, 62, 113, '2026-11-01 23:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (864, 71, 113, '2026-11-06 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (865, 98, 113, '2026-11-01 23:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (866, 49, 113, '2026-11-01 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (867, 3, 113, '2026-11-03 13:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (868, 50, 114, '2026-10-27 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (869, 37, 114, '2026-11-04 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (870, 45, 115, '2026-11-15 03:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (871, 14, 115, '2026-11-18 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (872, 37, 115, '2026-11-14 00:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (873, 31, 116, '2026-11-08 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (874, 69, 116, '2026-11-14 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (875, 74, 116, '2026-11-07 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (876, 85, 116, '2026-11-09 22:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (877, 35, 116, '2026-11-06 20:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (878, 42, 116, '2026-11-11 17:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (879, 10, 116, '2026-11-15 14:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (880, 40, 116, '2026-11-10 22:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (881, 70, 116, '2026-11-08 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (882, 92, 117, '2026-11-05 06:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (883, 11, 117, '2026-11-02 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (884, 86, 117, '2026-11-01 09:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (885, 12, 117, '2026-11-08 06:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (886, 15, 118, '2026-10-25 04:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (887, 33, 118, '2026-10-24 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (888, 25, 118, '2026-10-30 23:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (889, 100, 118, '2026-10-25 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (890, 10, 118, '2026-10-25 18:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (891, 52, 118, '2026-10-29 01:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (892, 73, 118, '2026-10-25 07:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (893, 81, 119, '2026-11-22 21:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (894, 55, 120, '2026-11-13 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (895, 68, 120, '2026-11-12 14:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (896, 89, 120, '2026-11-12 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (897, 91, 121, '2026-11-05 12:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (898, 28, 121, '2026-11-11 10:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (899, 8, 121, '2026-11-12 06:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (900, 73, 121, '2026-11-05 03:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (901, 3, 121, '2026-11-10 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (902, 51, 121, '2026-11-11 07:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (903, 69, 121, '2026-11-04 19:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (904, 25, 121, '2026-11-05 13:00:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (905, 57, 121, '2026-11-07 08:00:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (906, 1, 122, '2026-11-01 11:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (907, 2, 122, '2026-10-31 05:00:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (908, 82, 123, '2026-11-19 22:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (909, 51, 123, '2026-11-26 10:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (910, 86, 123, '2026-11-24 16:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (911, 78, 123, '2026-11-17 10:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (912, 87, 124, '2026-11-11 08:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (913, 63, 124, '2026-11-14 08:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (914, 65, 124, '2026-11-10 10:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (915, 47, 125, '2026-11-03 05:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (916, 93, 125, '2026-11-08 21:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (917, 83, 125, '2026-11-04 13:30:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (918, 63, 126, '2026-11-04 17:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (919, 87, 127, '2026-11-15 19:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (920, 38, 127, '2026-11-17 14:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (921, 28, 127, '2026-11-15 23:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (922, 24, 128, '2026-11-11 09:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (923, 43, 128, '2026-11-14 10:30:00', 'no_show');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (924, 48, 129, '2026-11-01 08:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (925, 13, 129, '2026-11-04 05:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (926, 99, 130, '2026-10-28 14:30:00', 'attended');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (1, 1, 1, '2026-11-16 12:12:00', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (927, 1, 1, '2026-12-14 11:34:24.333432', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (928, 1, 1, '2026-12-14 12:11:36.948805', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (929, 1, 1, '2026-12-14 12:11:40.541587', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (930, 1, 46, '2026-12-14 14:02:35.481273', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (931, 1, 46, '2026-12-14 14:02:38.211451', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (932, 1, 28, '2026-12-14 14:02:39.776845', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (933, 1, 13, '2026-12-14 14:02:42.148092', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (934, 1, 18, '2026-12-14 14:06:37.279502', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (935, 1, 18, '2026-12-14 15:02:43.966007', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (936, 1, 18, '2026-12-14 15:03:37.120886', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (937, 1, 33, '2026-12-14 15:29:02.591461', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (938, 1, 46, '2026-12-14 15:30:34.063341', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (939, 1, 18, '2026-12-14 15:31:15.944088', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (940, 1, 18, '2026-12-15 09:42:53.807214', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (941, 1, 18, '2026-12-15 09:43:07.245299', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (942, 1, 33, '2026-12-15 12:31:01.486681', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (943, 73, 18, '2026-12-17 11:59:53.499494', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (944, 73, 18, '2026-12-17 12:00:08.778724', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (945, 48, 18, '2026-12-18 11:19:43.801131', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (946, 100, 18, '2026-12-18 11:28:09.348586', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (947, 100, 36, '2026-12-18 11:28:10.025354', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (948, 100, 18, '2026-12-18 11:28:33.033596', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (949, 100, 36, '2026-12-18 11:28:44.301234', 'cancelled');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (950, 60, 18, '2026-12-18 12:43:29.628937', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (951, 44, 18, '2026-12-18 12:43:56.218184', 'booked');
+INSERT INTO public.bookings OVERRIDING SYSTEM VALUE VALUES (328, 77, 18, '2026-11-23 13:25:00', 'cancelled');
+
+
+--
+-- TOC entry 3779 (class 0 OID 16939)
+-- Dependencies: 226
+-- Data for Name: class_types; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (1, 'BodyPump', 'Styrketræning med vægtstang til musik', 55, 4);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (2, 'Spinning', 'Intervaltræning på cykel', 45, 4);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (3, 'Hatha Yoga', 'Rolige stillinger og fokus på vejrtrækning', 60, 2);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (4, 'Boksning', 'Boksetræning - kom ud med dine frustrationer', 55, 5);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (5, 'Crossfit', 'Funktionel træning der kombinerer styrke og kondition', 60, 5);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (6, 'Pilates', 'Styrker core og forbedrer kropsholdning', 50, 2);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (7, 'Zumba', 'Dansefitness til latinamerikanske rytmer', 45, 3);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (8, 'HIIT', 'Korte intervaller med høj intensitet', 30, 5);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (9, 'Yin Yoga', 'Langsomme stræk hvor stillingerne holdes i flere minutter', 75, 1);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (10, 'Core', 'Fokuseret træning af mave og ryg', 30, 3);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (11, 'Cirkeltræning', 'Skiftende øvelser på stationer med korte pauser', 45, 4);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (12, 'Stræk og afspænding', 'Rolig udstrækning og afslapning efter træning', 30, 1);
+INSERT INTO public.class_types OVERRIDING SYSTEM VALUE VALUES (13, 'Senior Fitness', 'Skånsom styrke- og balancetræning for 60+', 45, 2);
+
+
+--
+-- TOC entry 3786 (class 0 OID 17067)
+-- Dependencies: 233
+-- Data for Name: instructor_qualifications; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.instructor_qualifications VALUES (5, 1);
+INSERT INTO public.instructor_qualifications VALUES (3, 1);
+INSERT INTO public.instructor_qualifications VALUES (5, 2);
+INSERT INTO public.instructor_qualifications VALUES (1, 3);
+INSERT INTO public.instructor_qualifications VALUES (2, 4);
+INSERT INTO public.instructor_qualifications VALUES (6, 5);
+INSERT INTO public.instructor_qualifications VALUES (2, 5);
+INSERT INTO public.instructor_qualifications VALUES (4, 6);
+INSERT INTO public.instructor_qualifications VALUES (3, 7);
+INSERT INTO public.instructor_qualifications VALUES (6, 8);
+INSERT INTO public.instructor_qualifications VALUES (2, 8);
+INSERT INTO public.instructor_qualifications VALUES (1, 9);
+INSERT INTO public.instructor_qualifications VALUES (4, 10);
+INSERT INTO public.instructor_qualifications VALUES (6, 11);
+INSERT INTO public.instructor_qualifications VALUES (2, 11);
+INSERT INTO public.instructor_qualifications VALUES (4, 12);
+INSERT INTO public.instructor_qualifications VALUES (1, 12);
+INSERT INTO public.instructor_qualifications VALUES (4, 13);
+INSERT INTO public.instructor_qualifications VALUES (21, 1);
+INSERT INTO public.instructor_qualifications VALUES (14, 1);
+INSERT INTO public.instructor_qualifications VALUES (16, 2);
+INSERT INTO public.instructor_qualifications VALUES (10, 2);
+INSERT INTO public.instructor_qualifications VALUES (17, 3);
+INSERT INTO public.instructor_qualifications VALUES (18, 4);
+INSERT INTO public.instructor_qualifications VALUES (8, 4);
+INSERT INTO public.instructor_qualifications VALUES (20, 5);
+INSERT INTO public.instructor_qualifications VALUES (12, 5);
+INSERT INTO public.instructor_qualifications VALUES (7, 6);
+INSERT INTO public.instructor_qualifications VALUES (21, 7);
+INSERT INTO public.instructor_qualifications VALUES (11, 7);
+INSERT INTO public.instructor_qualifications VALUES (16, 8);
+INSERT INTO public.instructor_qualifications VALUES (15, 8);
+INSERT INTO public.instructor_qualifications VALUES (12, 8);
+INSERT INTO public.instructor_qualifications VALUES (13, 9);
+INSERT INTO public.instructor_qualifications VALUES (20, 10);
+INSERT INTO public.instructor_qualifications VALUES (14, 10);
+INSERT INTO public.instructor_qualifications VALUES (7, 10);
+INSERT INTO public.instructor_qualifications VALUES (15, 11);
+INSERT INTO public.instructor_qualifications VALUES (8, 11);
+INSERT INTO public.instructor_qualifications VALUES (19, 12);
+INSERT INTO public.instructor_qualifications VALUES (13, 12);
+INSERT INTO public.instructor_qualifications VALUES (9, 12);
+INSERT INTO public.instructor_qualifications VALUES (19, 13);
+INSERT INTO public.instructor_qualifications VALUES (9, 13);
+
+
+--
+-- TOC entry 3777 (class 0 OID 16927)
+-- Dependencies: 224
+-- Data for Name: instructors; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (1, 'Mette', 'Lindholm', 'mette.lindholm@fitcenter.dk', 'Uddannet yogalærer og har undervist siden 2015. Elsker rolige morgenhold.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (2, 'Jonas', 'Vestergaard', 'jonas.vestergaard@fitcenter.dk', 'Tidligere atlet med fokus på crossfit, HIIT og kettlebell.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (3, 'Sara', 'Nielsen', 'sara.nielsen@fitcenter.dk', 'Danseuddannet og står for Zumba og Step. Sørger altid for god stemning.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (4, 'Ali', 'Demir', 'ali.demir@fitcenter.dk', 'Fysioterapeut med speciale i mobilitet, core og skånsom træning.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (5, 'Camilla', 'Holm', 'camilla.holm@fitcenter.dk', 'Certificeret spinning- og BodyPump-instruktør med 8 års erfaring.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (6, 'Rasmus', 'Kjær', 'rasmus.kjaer@fitcenter.dk', 'Tidligere roer på landsholdsniveau. Underviser i indoor rowing og cirkeltræning.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (7, 'Line', 'Bach', 'line.bach@fitcenter.dk', 'Certificeret pilatesinstruktør. Fokus på kropsholdning og rolig, præcis træning.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (8, 'Mikkel', 'Friis', 'mikkel.friis@fitcenter.dk', 'Tidligere amatørbokser, underviser i boksning og cirkeltræning.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (9, 'Hanne', 'Juhl', 'hanne.juhl@fitcenter.dk', 'Uddannet fysioterapeut med speciale i seniortræning og balance.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (10, 'Emil', 'Thomsen', 'emil.thomsen@fitcenter.dk', 'Spinninginstruktør med passion for intervaller og høj musik.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (11, 'Nadia', 'Rahimi', 'nadia.rahimi@fitcenter.dk', 'Danser og zumbainstruktør med mere end 10 års erfaring.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (12, 'Frederik', 'Lund', 'frederik.lund@fitcenter.dk', 'Crossfit Level 2 trainer. Elsker tunge løft og teknik.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (13, 'Ida', 'Winther', 'ida.winther@fitcenter.dk', 'Yogalærer med fokus på yin yoga og afspænding.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (14, 'Kasper', 'Dam', 'kasper.dam@fitcenter.dk', 'Personlig træner, underviser i BodyPump og core.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (15, 'Amalie', 'Skov', 'amalie.skov@fitcenter.dk', 'Sports- og ernæringsuddannet, står for HIIT og cirkeltræning.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (16, 'Tobias', 'Berg', 'tobias.berg@fitcenter.dk', 'Tidligere fodboldspiller, underviser i spinning og HIIT.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (17, 'Sofie', 'Mortensen', 'sofie.mortensen@fitcenter.dk', 'Hatha yoga-lærer der underviser både begyndere og øvede.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (18, 'Omar', 'Yilmaz', 'omar.yilmaz@fitcenter.dk', 'Kickbokser og fitnessinstruktør med fokus på teknik og kondition.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (19, 'Birgitte', 'Hansen', 'birgitte.hansen@fitcenter.dk', 'Har undervist i senior fitness og stræk i over 15 år.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (20, 'Lucas', 'Pedersen', 'lucas.pedersen@fitcenter.dk', 'Ung crossfit- og core-instruktør med baggrund i atletik.');
+INSERT INTO public.instructors OVERRIDING SYSTEM VALUE VALUES (21, 'Julie', 'Kristensen', 'julie.kristensen@fitcenter.dk', 'Zumba- og BodyPump-instruktør, kendt for sin energi.');
+
+
+--
+-- TOC entry 3775 (class 0 OID 16908)
+-- Dependencies: 222
+-- Data for Name: members; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (1, 'Lone', 'Jørgensen', 'lone93@gmail.com', '28 22 56 84', '2005-01-03', 4, '2021-04-03');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (2, 'Victor', 'Hassan', 'victor.hassan@gmail.com', '39 17 83 84', '1997-01-18', 3, '2023-07-05');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (3, 'Carl', 'Sørensen', 'csoerensen@yahoo.dk', '72 23 84 83', '1974-02-18', 2, '2025-01-20');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (4, 'Julie', 'Nowak', 'jnowak@outlook.dk', '59 68 56 48', '2006-12-25', 4, '2025-05-17');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (5, 'Noah', 'Kjær', 'noah46@yahoo.dk', '21 75 63 31', '1981-08-14', 1, '2026-02-25');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (6, 'Ludvig', 'Juhl', 'Ludvig.j@mail.dk', '49 73 84 68', '2007-05-16', 1, '2026-05-21');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (7, 'Malthe', 'Yilmaz', 'malthe.y@mail.dk', '40 69 55 31', '1993-01-07', 2, '2022-12-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (8, 'Leyla', 'Friis', 'leyla20@hotmail.com', '56 80 45 27', '1968-05-23', 2, '2023-11-13');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (9, 'Signe', 'Jørgensen', 'signe.joergensen@hotmail.com', '33 11 72 85', '2004-01-05', 4, '2023-10-19');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (10, 'Hanne', 'Rasmussen', 'hrasmussen@mail.dk', '70 68 97 81', '1994-07-04', 2, '2024-01-07');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (11, 'Clara', 'Olsen', 'clara30@gmail.com', '49 16 23 10', '1992-02-12', 2, '2021-04-20');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (12, 'Yasmin', 'Jørgensen', 'yasmin.j@yahoo.dk', '47 25 24 72', '1951-08-16', 1, '2022-02-24');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (13, 'Susanne', 'Poulsen', 'susanne98@hotmail.com', '60 36 77 56', '2008-09-10', 3, '2026-05-17');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (15, 'Signe', 'Kristensen', 'skristensen@outlook.dk', '70 13 45 70', '2003-08-26', 3, '2023-02-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (16, 'Anna', 'Thomsen', 'anna35@outlook.dk', '37 89 88 10', '1990-06-26', 2, '2026-02-13');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (17, 'Søren', 'Kristensen', 'soeren32@live.dk', '75 21 60 69', '1999-12-06', 1, '2022-01-05');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (18, 'Emil', 'Ali', 'emilali@yahoo.dk', '55 29 80 80', '2008-12-21', 4, '2026-03-14');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (19, 'Mohammed', 'Kristensen', 'mohammedkristensen@outlook.dk', '34 74 40 85', '1992-07-27', 1, '2026-06-15');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (20, 'Rasmus', 'Skov', 'rskov@yahoo.dk', '38 29 77 75', '2001-03-20', 4, '2022-03-05');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (21, 'William', 'Frederiksen', 'william.frederiksen@gmail.com', '48 77 81 71', '1982-09-02', 1, '2023-01-25');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (22, 'Anna', 'Demir', 'anna81@gmail.com', '27 51 88 74', '1997-12-09', 2, '2025-08-17');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (23, 'Nanna', 'Svensson', 'nanna.s@hotmail.com', '52 63 25 60', '1999-11-08', 2, '2022-11-10');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (24, 'Søren', 'Sørensen', 'soerensoerensen@mail.dk', '42 42 27 69', '2007-07-16', 4, '2026-04-06');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (25, 'Anders', 'Hassan', 'ahassan@outlook.dk', '53 55 50 21', '1985-06-18', 2, '2026-01-13');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (26, 'Pia', 'Svensson', 'psvensson@yahoo.dk', '21 39 23 20', '2008-03-09', 3, '2026-05-13');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (27, 'Karla', 'Berg', 'kberg@live.dk', '75 21 45 17', '1980-07-03', 1, '2021-11-03');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (28, 'Lars', 'Poulsen', 'lars.poulsen@hotmail.com', '24 25 68 11', '1992-07-09', 2, '2021-09-23');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (29, 'Olga', 'Sørensen', 'olgasoerensen@gmail.com', '33 49 90 49', '1997-05-15', 2, '2022-05-12');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (30, 'Lars', 'Jensen', 'lars.j@gmail.com', '28 80 34 75', '1986-08-04', 2, '2026-07-22');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (31, 'Loui', 'Berg', 'loui74@outlook.dk', '73 39 53 35', '1981-07-12', 3, '2022-01-03');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (32, 'Magnus', 'Poulsen', 'magnus30@gmail.com', '26 74 95 46', '1989-05-02', 2, '2022-05-15');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (33, 'Sofie', 'Poulsen', 'sofie.p@yahoo.dk', '43 14 49 37', '2000-06-13', 4, '2023-09-21');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (34, 'Caroline', 'Christiansen', 'cchristiansen@gmail.com', '41 28 61 85', '2008-05-10', 1, '2025-03-22');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (35, 'Jakob', 'Mikkelsen', 'jakob51@mail.dk', '52 46 89 92', '2002-12-23', 1, '2025-09-19');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (36, 'Omar', 'Jensen', 'ojensen@mail.dk', '73 20 13 15', '2003-02-13', 2, '2026-01-21');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (37, 'Carl', 'Christiansen', 'carl43@gmail.com', '51 74 78 21', '1983-12-24', 2, '2021-05-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (38, 'Thomas', 'Olsen', 'thomasolsen@live.dk', '56 19 71 97', '2000-10-21', 1, '2022-06-09');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (39, 'Mikkel', 'Mortensen', 'mmortensen@hotmail.com', '27 17 72 44', '1962-12-07', 2, '2023-12-17');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (40, 'Mette', 'Ali', 'mette69@gmail.com', '63 49 20 70', '2001-02-27', 4, '2024-05-13');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (41, 'Julie', 'Olsen', 'julie.olsen@gmail.com', '38 43 56 26', '1990-09-09', 3, '2026-06-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (42, 'Alfred', 'Nowak', 'alfred13@hotmail.com', '27 97 67 61', '1998-07-12', 2, '2021-06-01');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (43, 'Lone', 'Kjær', 'lone25@hotmail.com', '70 47 42 57', '2002-10-03', 4, '2024-05-28');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (44, 'Freja', 'Johansen', 'freja.johansen@mail.dk', '42 41 44 65', '1997-06-26', 3, '2021-11-13');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (45, 'Kasper', 'Winther', 'kwinther@mail.dk', '20 62 67 88', '1976-08-02', 3, '2025-03-06');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (46, 'William', 'Vestergaard', 'william.v@outlook.dk', '44 61 93 40', '1992-11-13', 1, '2026-03-03');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (47, 'Julie', 'Demir', 'julie80@hotmail.com', '55 67 64 27', '1997-02-06', 2, '2021-06-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (49, 'Maja', 'Demir', 'mdemir@hotmail.com', '24 41 59 61', '1972-05-28', 3, '2021-03-02');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (50, 'Marta', 'Kowalski', 'mkowalski@gmail.com', '26 77 69 67', '2007-04-05', 4, '2026-02-27');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (51, 'Thomas', 'Ali', 'thomas.ali@gmail.com', '22 39 82 14', '1976-03-21', 1, '2026-07-23');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (52, 'Jens', 'Sørensen', 'jens.soerensen@outlook.dk', '69 34 59 43', '2008-01-18', 4, '2024-05-11');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (53, 'Mikkel', 'Christiansen', 'mikkel77@hotmail.com', '63 13 62 93', '2000-04-16', 2, '2021-05-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (54, 'Rasmus', 'Hassan', 'rasmus.h@live.dk', '25 63 56 97', '2000-05-24', 1, '2024-04-10');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (55, 'Henrik', 'Kristensen', 'henrikkristensen@hotmail.com', '44 23 89 73', '1986-04-16', 2, '2026-01-20');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (56, 'Karla', 'Friis', 'karla.friis@gmail.com', '62 63 16 17', '2001-12-11', 3, '2022-06-07');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (57, 'Mathilde', 'Svensson', 'mathilde14@outlook.dk', '76 57 52 66', '2008-02-09', 4, '2024-02-18');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (58, 'Jens', 'Olsen', 'jens55@outlook.dk', '51 16 70 35', '1986-08-07', 1, '2026-08-01');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (59, 'Magnus', 'Vestergaard', 'magnusvestergaard@live.dk', '26 14 69 18', '1984-05-07', 2, '2025-06-12');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (60, 'Camilla', 'Kjær', 'ckjaer@outlook.dk', '75 45 48 10', '1966-11-03', 1, '2022-02-16');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (61, 'Anders', 'Ali', 'anders42@live.dk', '52 73 33 11', '1976-12-25', 1, '2022-06-28');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (62, 'Lone', 'Ali', 'lone.a@gmail.com', '63 60 30 41', '1990-01-16', 2, '2023-03-14');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (63, 'Tobias', 'Larsen', 'tobias.larsen@yahoo.dk', '23 22 63 73', '1951-03-08', 1, '2024-10-22');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (64, 'Nanna', 'Berg', 'nanna.berg@outlook.dk', '49 44 57 42', '1979-08-08', 1, '2022-03-10');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (65, 'Tobias', 'Skov', 'tobiasskov@gmail.com', '54 41 74 77', '2007-11-15', 1, '2024-04-27');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (66, 'Olga', 'Bach', 'olga.bach@hotmail.com', '20 34 86 84', '2007-06-17', 2, '2023-11-01');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (67, 'Anna', 'Mikkelsen', 'amikkelsen@hotmail.com', '25 53 28 15', '2004-01-20', 3, '2021-06-14');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (68, 'Mads', 'Bach', 'madsbach@outlook.dk', '23 14 73 80', '1994-02-26', 2, '2025-03-21');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (69, 'Carl', 'Christensen', 'carlchristensen@mail.dk', '46 46 95 49', '2000-05-24', 4, '2023-07-14');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (70, 'Emma', 'Bach', 'emmabach@mail.dk', '53 10 65 30', '1987-02-13', 2, '2023-08-25');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (71, 'Josefine', 'Rasmussen', 'josefine.rasmussen@yahoo.dk', '36 21 83 89', '1949-03-05', 2, '2022-09-06');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (72, 'Daniel', 'Andersen', 'daniel.andersen@live.dk', '34 26 15 71', '1991-11-13', 1, '2026-10-23');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (74, 'Thomas', 'Kristensen', 'thomas.kristensen@mail.dk', '25 25 59 86', '1987-11-25', 1, '2024-05-19');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (75, 'Nanna', 'Hassan', 'nanna94@outlook.dk', '58 66 32 12', '2001-08-08', 4, '2025-08-27');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (76, 'Mathilde', 'Kowalski', 'mathilde23@gmail.com', '35 65 56 21', '1969-09-22', 1, '2026-03-03');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (77, 'Daniel', 'Holm', 'dholm@gmail.com', '66 93 27 13', '1966-12-23', 3, '2022-03-16');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (78, 'Mette', 'Petersen', 'mettepetersen@outlook.dk', '64 30 51 88', '1987-08-05', 1, '2024-04-19');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (79, 'Louise', 'Frederiksen', 'lfrederiksen@outlook.dk', '40 35 33 61', '2004-11-11', 1, '2023-02-25');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (80, 'Lucas', 'Pedersen', 'lucas.p@yahoo.dk', '69 98 23 42', '1953-12-26', 2, '2024-06-19');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (81, 'Karla', 'Bach', 'karla.b@live.dk', '32 88 16 47', '1977-05-21', 3, '2025-11-11');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (82, 'Thomas', 'Nielsen', 'thomas.nielsen@hotmail.com', '49 90 65 63', '1986-01-05', 2, '2025-11-02');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (83, 'Emma', 'Pedersen', 'emma.pedersen@outlook.dk', '41 76 55 78', '2004-10-05', 4, '2025-08-06');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (84, 'Maja', 'Nielsen', 'majanielsen@live.dk', '21 91 28 95', '1973-05-01', 1, '2025-06-20');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (85, 'Mikkel', 'Skov', 'mikkel87@yahoo.dk', '77 41 31 10', '2008-07-06', 4, '2021-02-01');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (86, 'Frederik', 'Winther', 'frederikwinther@live.dk', '38 87 92 74', '1972-10-06', 2, '2021-05-21');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (14, 'Aisha', 'Petersen', 'aisha.p@yahoo.dk', '68 52 91 38', '1988-04-26', 1, '2024-12-26');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (48, 'Aisha', 'Poulsen', 'apoulsen@gmail.com', '76 59 62 77', '2004-06-25', 4, '2023-10-12');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (87, 'Freja', 'Kowalski', 'fkowalski@live.dk', '57 20 93 67', '2007-05-08', 1, '2026-05-23');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (88, 'Magnus', 'Winther', 'magnus97@yahoo.dk', '44 92 37 20', '1985-03-09', 3, '2026-04-06');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (89, 'Peter', 'Holm', 'peterholm@outlook.dk', '63 58 90 98', '1948-08-16', 3, '2026-01-28');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (90, 'Emma', 'Hassan', 'emmahassan@outlook.dk', '36 89 84 19', '1998-03-02', 1, '2021-10-06');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (91, 'Fatima', 'Jørgensen', 'fatima.joergensen@gmail.com', '30 99 18 15', '2003-04-27', 2, '2026-02-28');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (92, 'Jens', 'Dam', 'jens.dam@hotmail.com', '31 14 14 91', '2004-08-04', 4, '2026-04-10');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (93, 'Marta', 'Poulsen', 'marta.poulsen@outlook.dk', '40 57 51 87', '1987-05-20', 2, '2024-01-14');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (94, 'Lucas', 'Larsen', 'lucas.l@mail.dk', '28 82 37 21', '1996-03-14', 1, '2022-05-25');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (95, 'Jens', 'Pedersen', 'jens.pedersen@live.dk', '27 98 33 73', '1987-09-09', 2, '2022-05-27');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (96, 'Julie', 'Thomsen', 'julie31@gmail.com', '71 72 99 81', '1975-06-04', 2, '2024-12-03');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (97, 'Marta', 'Jensen', 'marta.j@outlook.dk', '46 79 74 31', '1986-11-08', 3, '2022-09-20');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (98, 'Jens', 'Mikkelsen', 'jens.mikkelsen@yahoo.dk', '48 29 67 94', '1995-03-15', 2, '2023-10-08');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (99, 'Maja', 'Kjær', 'maja92@mail.dk', '38 34 44 48', '1966-03-24', 1, '2022-12-11');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (100, 'Alfred', 'Svensson', 'alfred.s@hotmail.com', '43 43 23 31', '1962-04-13', 1, '2022-05-24');
+INSERT INTO public.members OVERRIDING SYSTEM VALUE VALUES (73, 'Ahmad', 'Petersen', 'ahmadpetersen@live.dk', '63 70 33 82', '2002-09-06', 4, '2021-03-08');
+
+
+--
+-- TOC entry 3773 (class 0 OID 16898)
+-- Dependencies: 220
+-- Data for Name: membership_types; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.membership_types OVERRIDING SYSTEM VALUE VALUES (1, 'Basis', 199, 2);
+INSERT INTO public.membership_types OVERRIDING SYSTEM VALUE VALUES (2, 'Standard', 299, 4);
+INSERT INTO public.membership_types OVERRIDING SYSTEM VALUE VALUES (3, 'Premium', 449, 10);
+INSERT INTO public.membership_types OVERRIDING SYSTEM VALUE VALUES (4, 'Student', 179, 3);
+
+
+--
+-- TOC entry 3781 (class 0 OID 16951)
+-- Dependencies: 228
+-- Data for Name: rooms; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.rooms OVERRIDING SYSTEM VALUE VALUES (1, 24, 'Spinningsalen');
+INSERT INTO public.rooms OVERRIDING SYSTEM VALUE VALUES (2, 20, 'Yogasalen');
+INSERT INTO public.rooms OVERRIDING SYSTEM VALUE VALUES (3, 35, 'Store sal');
+INSERT INTO public.rooms OVERRIDING SYSTEM VALUE VALUES (4, 16, 'Crossfit-boksen');
+INSERT INTO public.rooms OVERRIDING SYSTEM VALUE VALUES (5, 12, 'Pilatesrummet');
+
+
+--
+-- TOC entry 3783 (class 0 OID 17017)
+-- Dependencies: 230
+-- Data for Name: sessions; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (1, 2, 5, 1, '2027-02-04 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (2, 2, 5, 1, '2027-02-01 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (3, 2, 5, 1, '2027-01-30 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (4, 2, 5, 1, '2027-01-28 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (5, 2, 5, 1, '2027-01-25 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (6, 2, 5, 1, '2027-01-23 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (7, 2, 5, 1, '2027-01-21 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (8, 2, 5, 1, '2027-01-18 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (9, 9, 1, 2, '2027-02-03 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (10, 9, 1, 2, '2027-01-31 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (11, 9, 1, 2, '2027-01-27 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (12, 9, 1, 2, '2027-01-24 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (13, 9, 1, 2, '2027-01-20 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (14, 3, 1, 2, '2027-02-01 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (15, 3, 1, 2, '2027-01-30 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (16, 3, 1, 2, '2027-01-25 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (17, 3, 1, 2, '2027-01-23 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (18, 3, 1, 2, '2027-01-18 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (19, 7, 3, 3, '2027-02-02 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (20, 7, 3, 3, '2027-01-29 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (21, 7, 3, 3, '2027-01-26 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (22, 7, 3, 3, '2027-01-22 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (23, 7, 3, 3, '2027-01-19 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (24, 1, 3, 3, '2027-01-30 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (25, 1, 3, 3, '2027-01-23 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (26, 1, 5, 3, '2027-02-03 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (27, 1, 5, 3, '2027-01-27 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (28, 1, 5, 3, '2027-01-20 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (29, 8, 2, 4, '2027-01-28 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (30, 8, 2, 4, '2027-01-21 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (31, 8, 6, 4, '2027-02-02 06:30:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (32, 8, 6, 4, '2027-01-26 06:30:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (33, 8, 6, 4, '2027-01-19 06:30:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (34, 5, 2, 4, '2027-02-01 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (35, 5, 2, 4, '2027-01-25 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (36, 5, 2, 4, '2027-01-18 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (37, 5, 6, 4, '2027-01-29 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (38, 5, 6, 4, '2027-01-22 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (39, 6, 4, 5, '2027-02-02 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (40, 6, 4, 5, '2027-01-31 11:00:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (41, 6, 4, 5, '2027-01-26 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (42, 6, 4, 5, '2027-01-24 11:00:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (43, 6, 4, 5, '2027-01-19 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (44, 11, 2, 4, '2027-02-03 18:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (45, 11, 2, 4, '2027-01-27 18:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (46, 11, 2, 4, '2027-01-20 18:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (47, 11, 6, 4, '2027-01-31 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (48, 11, 6, 4, '2027-01-24 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (49, 10, 4, 5, '2027-01-28 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (50, 10, 4, 5, '2027-01-21 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (51, 2, 5, 1, '2026-11-28 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (52, 2, 5, 1, '2026-11-21 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (53, 2, 5, 1, '2026-11-14 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (54, 2, 5, 1, '2026-11-07 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (55, 2, 10, 1, '2026-11-23 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (56, 2, 10, 1, '2026-11-16 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (57, 2, 10, 1, '2026-11-09 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (58, 2, 10, 1, '2026-11-02 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (59, 2, 16, 1, '2026-11-26 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (60, 2, 16, 1, '2026-11-19 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (61, 2, 16, 1, '2026-11-12 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (62, 2, 16, 1, '2026-11-05 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (63, 12, 19, 2, '2026-11-27 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (64, 12, 19, 2, '2026-11-20 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (65, 12, 19, 2, '2026-11-13 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (66, 12, 19, 2, '2026-11-06 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (67, 9, 1, 2, '2026-11-29 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (68, 9, 1, 2, '2026-11-22 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (69, 9, 1, 2, '2026-11-15 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (70, 9, 1, 2, '2026-11-08 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (71, 9, 13, 2, '2026-11-25 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (72, 9, 13, 2, '2026-11-18 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (73, 9, 13, 2, '2026-11-11 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (74, 9, 13, 2, '2026-11-04 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (75, 3, 1, 2, '2026-11-28 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (76, 3, 1, 2, '2026-11-21 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (77, 3, 1, 2, '2026-11-14 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (78, 3, 1, 2, '2026-11-07 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (79, 3, 17, 2, '2026-11-23 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (80, 3, 17, 2, '2026-11-16 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (81, 3, 17, 2, '2026-11-09 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (82, 3, 17, 2, '2026-11-02 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (83, 13, 9, 3, '2026-11-24 10:00:00', 25, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (84, 13, 9, 3, '2026-11-17 10:00:00', 25, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (85, 13, 9, 3, '2026-11-10 10:00:00', 25, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (86, 13, 9, 3, '2026-11-03 10:00:00', 25, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (87, 7, 11, 3, '2026-11-24 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (88, 7, 11, 3, '2026-11-17 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (89, 7, 11, 3, '2026-11-10 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (90, 7, 11, 3, '2026-11-03 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (91, 7, 21, 3, '2026-11-27 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (92, 7, 21, 3, '2026-11-20 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (93, 7, 21, 3, '2026-11-13 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (94, 7, 21, 3, '2026-11-06 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (95, 1, 3, 3, '2026-11-28 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (96, 1, 3, 3, '2026-11-21 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (97, 1, 3, 3, '2026-11-14 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (98, 1, 3, 3, '2026-11-07 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (99, 1, 14, 3, '2026-11-25 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (100, 1, 14, 3, '2026-11-18 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (101, 1, 14, 3, '2026-11-11 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (102, 1, 14, 3, '2026-11-04 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (103, 11, 6, 4, '2026-11-29 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (104, 11, 6, 4, '2026-11-22 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (105, 11, 6, 4, '2026-11-15 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (106, 11, 6, 4, '2026-11-08 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (107, 8, 15, 4, '2026-11-26 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (108, 8, 15, 4, '2026-11-19 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (109, 8, 15, 4, '2026-11-12 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (110, 8, 15, 4, '2026-11-05 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (111, 5, 12, 4, '2026-11-25 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (112, 5, 12, 4, '2026-11-18 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (113, 5, 12, 4, '2026-11-11 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (114, 5, 12, 4, '2026-11-04 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (115, 4, 8, 4, '2026-11-23 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (116, 4, 8, 4, '2026-11-16 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (117, 4, 8, 4, '2026-11-09 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (118, 4, 8, 4, '2026-11-02 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (119, 4, 18, 4, '2026-11-27 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (120, 4, 18, 4, '2026-11-20 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (121, 4, 18, 4, '2026-11-13 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (122, 4, 18, 4, '2026-11-06 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (123, 10, 20, 5, '2026-11-26 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (124, 10, 20, 5, '2026-11-19 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (125, 10, 20, 5, '2026-11-12 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (126, 10, 20, 5, '2026-11-05 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (127, 6, 7, 5, '2026-11-24 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (128, 6, 7, 5, '2026-11-17 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (129, 6, 7, 5, '2026-11-10 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (130, 6, 7, 5, '2026-11-03 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (131, 2, 5, 1, '2027-02-20 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (132, 2, 5, 1, '2027-02-13 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (133, 2, 5, 1, '2027-02-06 09:30:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (134, 2, 10, 1, '2027-02-22 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (135, 2, 10, 1, '2027-02-15 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (136, 2, 10, 1, '2027-02-08 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (137, 2, 16, 1, '2027-02-18 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (138, 2, 16, 1, '2027-02-11 17:00:00', 24, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (139, 12, 19, 2, '2027-02-19 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (140, 12, 19, 2, '2027-02-12 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (141, 12, 19, 2, '2027-02-05 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (142, 9, 1, 2, '2027-02-21 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (143, 9, 1, 2, '2027-02-14 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (144, 9, 1, 2, '2027-02-07 10:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (145, 9, 13, 2, '2027-02-17 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (146, 9, 13, 2, '2027-02-10 07:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (147, 3, 1, 2, '2027-02-20 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (148, 3, 1, 2, '2027-02-13 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (149, 3, 1, 2, '2027-02-06 10:00:00', 20, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (150, 3, 17, 2, '2027-02-22 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (151, 3, 17, 2, '2027-02-15 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (152, 3, 17, 2, '2027-02-08 07:00:00', 18, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (153, 13, 9, 3, '2027-02-16 10:00:00', 25, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (154, 13, 9, 3, '2027-02-09 10:00:00', 25, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (155, 7, 11, 3, '2027-02-16 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (156, 7, 11, 3, '2027-02-09 17:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (157, 7, 21, 3, '2027-02-19 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (158, 7, 21, 3, '2027-02-12 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (159, 7, 21, 3, '2027-02-05 16:30:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (160, 1, 3, 3, '2027-02-20 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (161, 1, 3, 3, '2027-02-13 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (162, 1, 3, 3, '2027-02-06 11:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (163, 1, 14, 3, '2027-02-17 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (164, 1, 14, 3, '2027-02-10 17:00:00', 30, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (165, 11, 6, 4, '2027-02-21 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (166, 11, 6, 4, '2027-02-14 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (167, 11, 6, 4, '2027-02-07 11:00:00', 14, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (168, 8, 15, 4, '2027-02-18 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (169, 8, 15, 4, '2027-02-11 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (170, 5, 12, 4, '2027-02-17 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (171, 5, 12, 4, '2027-02-10 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (172, 4, 8, 4, '2027-02-15 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (173, 4, 8, 4, '2027-02-08 18:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (174, 4, 18, 4, '2027-02-19 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (175, 4, 18, 4, '2027-02-12 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (176, 4, 18, 4, '2027-02-05 17:00:00', 16, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (177, 10, 20, 5, '2027-02-18 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (178, 10, 20, 5, '2027-02-11 17:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (179, 6, 7, 5, '2027-02-16 18:30:00', 12, false);
+INSERT INTO public.sessions OVERRIDING SYSTEM VALUE VALUES (180, 6, 7, 5, '2027-02-09 18:30:00', 12, false);
+
+
+--
+-- TOC entry 3792 (class 0 OID 0)
+-- Dependencies: 231
+-- Name: bookings_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.bookings_id_seq', 951, true);
+
+
+--
+-- TOC entry 3793 (class 0 OID 0)
+-- Dependencies: 225
+-- Name: class_types_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.class_types_id_seq', 13, true);
+
+
+--
+-- TOC entry 3794 (class 0 OID 0)
+-- Dependencies: 223
+-- Name: instructors_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.instructors_id_seq', 21, true);
+
+
+--
+-- TOC entry 3795 (class 0 OID 0)
+-- Dependencies: 221
+-- Name: members_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.members_id_seq', 105, true);
+
+
+--
+-- TOC entry 3796 (class 0 OID 0)
+-- Dependencies: 219
+-- Name: membership_types_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.membership_types_id_seq', 4, true);
+
+
+--
+-- TOC entry 3797 (class 0 OID 0)
+-- Dependencies: 227
+-- Name: rooms_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.rooms_id_seq', 5, true);
+
+
+--
+-- TOC entry 3798 (class 0 OID 0)
+-- Dependencies: 229
+-- Name: sessions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.sessions_id_seq', 180, true);
+
+
+--
+-- TOC entry 3614 (class 2606 OID 17056)
+-- Name: bookings bookings_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bookings
+    ADD CONSTRAINT bookings_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3608 (class 2606 OID 16949)
+-- Name: class_types class_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.class_types
+    ADD CONSTRAINT class_types_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3616 (class 2606 OID 17073)
+-- Name: instructor_qualifications instructor_qualifications_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.instructor_qualifications
+    ADD CONSTRAINT instructor_qualifications_pkey PRIMARY KEY (instructor_id, class_type_id);
+
+
+--
+-- TOC entry 3606 (class 2606 OID 16937)
+-- Name: instructors instructors_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.instructors
+    ADD CONSTRAINT instructors_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3602 (class 2606 OID 17121)
+-- Name: members members_email_unique; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.members
+    ADD CONSTRAINT members_email_unique UNIQUE (email);
+
+
+--
+-- TOC entry 3604 (class 2606 OID 16920)
+-- Name: members members_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.members
+    ADD CONSTRAINT members_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3600 (class 2606 OID 16906)
+-- Name: membership_types membership_types_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.membership_types
+    ADD CONSTRAINT membership_types_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3610 (class 2606 OID 16958)
+-- Name: rooms rooms_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.rooms
+    ADD CONSTRAINT rooms_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3612 (class 2606 OID 17029)
+-- Name: sessions sessions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sessions
+    ADD CONSTRAINT sessions_pkey PRIMARY KEY (id);
+
+
+--
+-- TOC entry 3623 (class 2606 OID 17079)
+-- Name: instructor_qualifications class_type_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.instructor_qualifications
+    ADD CONSTRAINT class_type_fk FOREIGN KEY (class_type_id) REFERENCES public.class_types(id);
+
+
+--
+-- TOC entry 3618 (class 2606 OID 17030)
+-- Name: sessions class_type_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sessions
+    ADD CONSTRAINT class_type_fk FOREIGN KEY (class_type_id) REFERENCES public.class_types(id);
+
+
+--
+-- TOC entry 3624 (class 2606 OID 17074)
+-- Name: instructor_qualifications instructor_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.instructor_qualifications
+    ADD CONSTRAINT instructor_fk FOREIGN KEY (instructor_id) REFERENCES public.instructors(id);
+
+
+--
+-- TOC entry 3619 (class 2606 OID 17035)
+-- Name: sessions instructor_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sessions
+    ADD CONSTRAINT instructor_fk FOREIGN KEY (instructor_id) REFERENCES public.instructors(id);
+
+
+--
+-- TOC entry 3621 (class 2606 OID 17057)
+-- Name: bookings member_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bookings
+    ADD CONSTRAINT member_fk FOREIGN KEY (member_id) REFERENCES public.members(id);
+
+
+--
+-- TOC entry 3617 (class 2606 OID 17084)
+-- Name: members membership_type_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.members
+    ADD CONSTRAINT membership_type_id FOREIGN KEY (membership_type_id) REFERENCES public.membership_types(id) NOT VALID;
+
+
+--
+-- TOC entry 3620 (class 2606 OID 17040)
+-- Name: sessions room_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.sessions
+    ADD CONSTRAINT room_fk FOREIGN KEY (room_id) REFERENCES public.rooms(id);
+
+
+--
+-- TOC entry 3622 (class 2606 OID 17062)
+-- Name: bookings session_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.bookings
+    ADD CONSTRAINT session_fk FOREIGN KEY (session_id) REFERENCES public.sessions(id);
+
+
+-- Completed on 2026-12-28 13:24:37 CET
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict Czatl3q5fWTbz63h7TxjcIuQNzVYjXynefDT5TYOR6mgQ7fjvvIwHicHb7o7Y9h
+
